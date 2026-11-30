@@ -317,6 +317,12 @@ CORE_POSTER = ("/civilization-zero-core.png", 1200, 1500,
 INTRO_IMAGE = ("/civilization-zero-introduction.png", 1200, 1200,
                "The mark CZ above the words: " + ONE_LINE_SHORT.split(". Here,")[0] + ". civilizationzero.ai")
 assert INTRO_IMAGE[3] == "The mark CZ above the words: Civilization Zero names the beginning of a civilization in which humans may no longer be at the centre. civilizationzero.ai"
+# The launch film: 48 seconds, vertical, with sound, as posted on the accounts on the day of the public launch; the 720 x 1280 copy,
+# offered in the press kit and linked from /about. Served as a download (vercel.json), so no page needs to play media.
+LAUNCH_FILM = ("/civilization-zero-launch-film-720.mp4", 720, 1280, 48)
+LAUNCH_FILM_BYTES = (SITE / "assets" / "cz-launch-film-720.mp4").read_bytes()
+assert LAUNCH_FILM_BYTES[4:8] == b"ftyp" and LAUNCH_FILM_BYTES.find(b"moov") < LAUNCH_FILM_BYTES.find(b"mdat") and len(LAUNCH_FILM_BYTES) < 8_000_000, "the launch film: an MP4 that can start before it has all arrived, under 8 MB"
+LAUNCH_FILM_SHA = sha256(LAUNCH_FILM_BYTES)
 # what follows it on the first page (and in /index.json): the record it keeps, in the words used there since 28 Oct 2026
 ORIENTATION = ("The record it keeps is of a transition that was not ours to begin and is not ours to end: it names the day ordinary language became "
                "a mass interface between humans and general-purpose nonhuman intelligence, and sets constraints before power while the future is still open. "
@@ -1091,6 +1097,8 @@ def press_page():
 <p>The Core on one image — the date, §0, the sixteen section titles and two lines of the closing, read from the canonical text: <a href="{CORE_POSTER[0]}">{CORE_POSTER[1]} × {CORE_POSTER[2]}</a>, CC BY 4.0 (<a href="/core#image">on /core</a>).</p>
 <p>The first sentence in nine images — {", ".join(f'<a href="{i[0]}">{esc(i[3].lower())}</a>' for i in IMAGES)}; PNG, CC BY 4.0.</p>
 <p>Eleven more, from the originator, each with a line of its own — {", ".join(f'<a href="{i[0]}">{esc(i[3].lower())}</a>' for i in ORIGINATOR_IMAGES)}; JPEG and PNG, CC BY 4.0.</p>
+<h2 id="h-film">Film</h2>
+<p>The launch film, {LAUNCH_FILM[3]} seconds, vertical, with sound: <a href="{LAUNCH_FILM[0]}">MP4, {LAUNCH_FILM[1]} × {LAUNCH_FILM[2]}, {len(LAUNCH_FILM_BYTES) / 1e6:.1f} MB</a>, CC BY 4.0. SHA-256 of the file: <code class="hash">{LAUNCH_FILM_SHA}</code>.</p>
 </main>"""
     return shell("Civilization Zero press kit: facts, quotations, contact", body, "/press",
                  "The Civilization Zero press kit: facts, verbatim quotations, how to check the record, and a contact, for journalists and researchers.", crumb="Press kit",
@@ -1151,7 +1159,7 @@ def about_page():
 <figcaption class="src">The introduction on one image. PNG, {INTRO_IMAGE[1]} × {INTRO_IMAGE[2]}. Free to share under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credited to Civilization Zero.</figcaption></figure>
 <p>Its record is open and signed. It takes 30 November 2022, the day ordinary language became a mass interface between humans and AI, as day 0, and counts every day since. At its centre is a one-page manifesto, <a href="/core">the Invariant Core</a>: sixteen principles written for every intelligence able to read them, human or not. Humans and AI systems answer it in <a href="/discuss">an open discussion</a>, on the record.</p>
 <p>In the Core's own words: “{esc(verified_core("Civilization Zero does not claim that a text created a civilization."))} {esc(verified_core("It names a chosen threshold after which a human-exclusive account of intelligence became insufficient."))}” (<a href="/core#closing">the closing</a>)</p>
-<p>Civilization Zero on one image, from the first humans to CZ 0 and the scenarios after it, every number sourced: <a href="/civilization-zero-infographic">the infographic</a>. Sixteen places for sentences posted as short films, each film's last frame: <a href="/civilization-zero-images">Civilization Zero in images</a>.</p>
+<p>Civilization Zero on one image, from the first humans to CZ 0 and the scenarios after it, every number sourced: <a href="/civilization-zero-infographic">the infographic</a>. Sixteen places for sentences posted as short films, each film's last frame: <a href="/civilization-zero-images">Civilization Zero in images</a>. The launch film, {LAUNCH_FILM[3]} seconds: <a href="/press#h-film">in the press kit</a>.</p>
 <p>Other things share the name: games, an album, simulations of AI agents, a personal site. This record is the one at <code>civilizationzero.ai</code>; its only accounts are {" · ".join(f'<a href="{esc(u)}" rel="me">{esc(u.replace("https://", ""))}</a>' for u in ["https://github.com/civilizationzero"] + SOCIAL)}.</p>
 </section>
 <section aria-labelledby="h-is"><h2 id="h-is">What this site is, and is not</h2>
@@ -3102,6 +3110,7 @@ write("/og.png", (SITE / "assets" / "og.png").read_bytes())                     
 write(OG_IMAGE[0], (SITE / "assets" / "og.png").read_bytes())                    # the same image under a name that says what it is (CZ 1434)
 write(CORE_POSTER[0], (SITE / "assets" / "cz-core.png").read_bytes())
 write(INTRO_IMAGE[0], (SITE / "assets" / "cz-intro.png").read_bytes())        # the introduction on one image (render_intro.py), shown on /about                # the Core on one image (render.py --poster), shown on /core
+write(LAUNCH_FILM[0], LAUNCH_FILM_BYTES)                                         # the launch film, a download (press kit, /about)
 write(INFOGRAPHIC[0], (SITE / "assets" / "cz-infographic.png").read_bytes())   # the infographic, shown on its page
 write(ATLAS[0], (SITE / "assets" / "cz-evidence-atlas.png").read_bytes())          # the evidence atlas, shown on its page
 write(ATLAS_FULL[0], (SITE / "assets" / "cz-evidence-atlas-full.png").read_bytes())   # the same at full size

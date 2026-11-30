@@ -1021,6 +1021,23 @@
       ]
     },
     {
+      "source": "/civilization-zero-launch-film-720.mp4",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp4"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"civilization-zero-launch-film-720.mp4\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/.well-known/atproto-did",
       "headers": [
         {
