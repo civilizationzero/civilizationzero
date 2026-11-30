@@ -216,8 +216,8 @@ _same = {"/objections", "/adopt", "/machine", "/archive"}   # their title and de
 _r12 = {"/how-it-is-built": "How this page is built · Civilization Zero", "/civilization-zero-infographic": "Civilization Zero infographic: from the first humans to AI", "/civilization-zero-evidence-atlas": "Civilization Zero evidence atlas: after Coordinate Zero"}
 _r12_day = RC12_RELEASE.isoformat()
 check(_r12_day >= "2026-11-24" and SIXTEEN_CHANGED >= RC16_RELEASE >= RC12_RELEASE and set(_lm) >= _same | set(_r12)
-      and all((v is None) if k in _same else v == (_r12_day if k in _r12 else SIXTEEN_CHANGED.isoformat() if k == "/civilization-zero-images" else HOME_RELEASE.isoformat() if k in ("/", "/about") else "2026-11-23") for k, v in _lm.items()) and "Year Zero" not in _sm_txt.replace("Year Zero: 30 November 2022, CZ 0", "") and all(v is None or (re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) and v <= datetime.date.today().isoformat()) for v in _lm.values()),
-      "sitemap.xml: the first page and /about carry the day the first page of rc-11 went live (24 Nov 2026), the three pages retitled with rc-12 its day, the sixteen's page the day of rc-16, every other page whose title or description changed on 23 Nov 2026 that day, and the rest no date; no date is in the future; no 'Year Zero' in the site's voice")
+      and all((v is None) if k in _same else v == (_r12_day if k in _r12 else SIXTEEN_CHANGED.isoformat() if k == "/civilization-zero-images" else HOME_RELEASE.isoformat() if k in ("/", "/about") else CHARTER_DRAFT.isoformat() if k == "/charter" else "2026-11-23") for k, v in _lm.items()) and "Year Zero" not in _sm_txt.replace("Year Zero: 30 November 2022, CZ 0", "") and all(v is None or (re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) and v <= datetime.date.today().isoformat()) for v in _lm.values()),
+      "sitemap.xml: the first page and /about carry the day the first page of rc-11 went live (24 Nov 2026), the three pages retitled with rc-12 its day, the sixteen's page the day of rc-16, /charter the day its draft is dated, every other page whose title or description changed on 23 Nov 2026 that day, and the rest no date; no date is in the future; no 'Year Zero' in the site's voice")
 for _k, _t in _r12.items():
     _h = (PUBLIC / (_k[1:] + ".html")).read_text("utf-8")
     check(f"<title>{_t}</title>" in _h and f'<meta property="og:title" content="{_t}">' in _h and json.dumps(_t, ensure_ascii=False) in _h and not re.search(r"<title>[^<]*\b(Is|This|From|After|Built|Humans|Infographic|Atlas|Evidence|Page)\b", _h),
@@ -583,14 +583,14 @@ _langs = sorted(f.name[5:-5] for f in PUBLIC.glob("core.*.html"))
 _themes = [t["slug"] for t in json.loads((SITE / "api/discuss-templates.json").read_text("utf-8")).get("themes", [])]
 _names = lambda line: set((m.group(1).split("|") if (m := re.search(rf'^const {line} = "([^"\n]*)";$', _mw, re.M)) else []))
 for _line, _want in (("STATIC", _static), ("LANGS", _langs), ("THEMES", _themes)):
-    check(len(_want) >= 7 and _names(_line) == set(_want) and all(re.fullmatch(r"[A-Za-z0-9.-]+", x) for x in _want),
+    check(len(_want) >= 7 and _names(_line) - ({"charter"} if _line == "STATIC" and not CHARTER_PUBLISHED else set()) == set(_want) and all(re.fullmatch(r"[A-Za-z0-9.-]+", x) for x in _want),
           f'middleware.js: {_line} is not what the build made. Write: const {_line} = "{"|".join(_want)}";')
 check('const PAGES_HTML = new RegExp(`^/(?:|${dots(STATIC)}|stats|discuss|respond|adopt|admin|core\\\\.(?:${dots(LANGS)})|discuss/[1-9]\\\\d{0,5}|adopt/[1-9]\\\\d{0,5}|themes/(?:${dots(THEMES)}))$`);' in _mw
       and 'export function pathKey(pathname) { const p = normPath(pathname); return PAGES_HTML.test(p) ? p : "(other)"; }' in _mw
       and 'const PAGES_MD = new RegExp(`^/(?:index|${dots(STATIC)}|stats|discuss|respond|adopt|core\\\\.(?:${dots(LANGS.toLowerCase())})|themes/(?:${dots(THEMES)}))\\\\.md$`);' in _mw,
       "middleware.js: page views and entrances are not keyed by the lists of the site's own pages, languages and themes")
 # the pages the functions serve, which the build does not make as files: each is routed by vercel.json and named in that pattern
-_fn = {r["source"] for r in v["rewrites"] if ":" not in r["source"] and "." not in r["source"] and not r["source"].startswith("/api/") and r["source"] != "/discuss/translating"} - {"/"} - {"/" + x for x in _static}
+_fn = {r["source"] for r in v["rewrites"] if ":" not in r["source"] and "." not in r["source"] and not r["source"].startswith("/api/") and r["source"] != "/discuss/translating"} - {"/"} - {"/" + x for x in _static} - ({"/charter"} if not CHARTER_PUBLISHED else set())   # switched off, /charter stays routed and answers "not found"
 check(_fn == {"/stats", "/discuss", "/respond", "/adopt", "/admin"}, f"vercel.json routes a page the middleware's list of pages does not name, or the reverse: {sorted(_fn)}")
 # the day the agents began to be counted by purpose is the database's (v15, agents_by_purpose_since), never written into a page or the
 # code, so that it is right whatever day the change is deployed (review 1-2 A)
@@ -767,7 +767,7 @@ check(_cal in _top and _top.count('href="/calendar"') == 2 and _top.count('<a cl
       and ".date .d{color:var(--machine);font-weight:700" in _css and re.search(r"\.note,\.src,\.zero,[^{]*\{font-size:\.8409em;color:var\(--mute\)\}", _css) is not None
       and "CZ day 0 is 30 November 2022" in (PUBLIC / "llms.txt").read_text("utf-8") and 'ChatGPT was released on 30 November 2022.<!--/cz-day--></strong></p>\n<p class="forms" lang="en" dir="ltr">This page as <a href="/calendar.md" type="text/markdown">Markdown</a> · <a href="/calendar.json" type="application/json">JSON</a></p><p>CZ 0 is that day: the public threshold the record calls Coordinate Zero.' in (PUBLIC / "calendar.html").read_text("utf-8"),
       "home: the calendar line — 'CZ calendar' a link to /calendar, as the figure over it is, the day in green carrying the reader's date (<time datetime>) and the count (<data value>); under it, smaller and quiet, day 0 and what happened that day, as /calendar and llms.txt say it; nowhere 'began'")
-check(_top.count("30 November 2022") == 1 and _top.count("2022-11-30") == 1 and _top.count("30 November 2026") == 1 and _top.count(LAUNCH.isoformat()) == 1
+check(_top.count("30 November 2022") == 1 and _top.count("2022-11-30") == 1 and _top.count("30 November 2026") == 1 and _top.count(LAUNCH.isoformat()) == 1 + (_pj["cz_time"]["gregorian"] == LAUNCH.isoformat())   # on the launch day itself the calendar line's own date is that day too
       and not re.search(r"\b(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b", _strip(_top).replace("30 November 2022", "").replace("30 November 2026", "")) and not re.search(r"\b[Yy]ears?\b", _strip(_top)),
       "home: Coordinate Zero's date and the launch date, each once above the doors, and no other Gregorian date; no years")
 _who = re.search(r'<p class="who" data-src="[^"]*">(.*?)</p>', _top, re.S)
@@ -1121,7 +1121,16 @@ check(not _found and not _days and not _attr and "the originator" not in _rz and
 _ASKED = re.compile(r"at the request of|(?:on|at) the originator['’]s request|request of the originator|decided by|redesign", re.I)
 _gen = ([f for f in sorted(PUBLIC.rglob("*")) if f.is_file() and f.suffix in (".html", ".txt", ".json", ".md", ".xml", ".webmanifest", ".svg", ".bib", ".ris") and not ({"archive", "prompts"} & set(f.relative_to(PUBLIC).parts))]
         + [SITE / "preview" / f"index.{x}" for x in ("html", "json", "txt", "md")] + [SITE / "api" / "home-templates.json", SITE / "api" / "discuss-templates.json", SITE / "api" / "register-templates.json", SITE / "room" / "cz-bar.json"])
-_asked = [(str(f.relative_to(SITE)), m.group(0)) for f in _gen for m in _ASKED.finditer(f.read_text("utf-8", "replace"))]
+# The draft of the review committee's charter is such a text: it says "decided by" twice (Articles 7.3 and 12.2), of decisions still to
+# come. Exempt by name: its file (section 10: the draft, byte for byte) and, on /charter, what stands between its markers (section 10:
+# only the draft's own words); the rest of /charter is read like any page.
+_CH_REGION = re.compile(r"<!--(charter-text|charter-quote)-->.*?<!--/\1-->", re.S)
+def _site_voice(f):
+    t = f.read_text("utf-8", "replace")
+    if CHARTER_PUBLISHED and f == PUBLIC / CHARTER_TXT.lstrip("/"): return ""
+    if CHARTER_PUBLISHED and f == PUBLIC / "charter.html": return _CH_REGION.sub("", t)
+    return t
+_asked = [(str(f.relative_to(SITE)), m.group(0)) for f in _gen for m in _ASKED.finditer(_site_voice(f))]
 _WHO_FIXED = "Civilization Zero was not invented. It was observed by one human, the originator, named in the Core. The site is written, built and run day to day by an artificial intelligence. Public launch: 30 November 2026."
 check(not _asked and len(_gen) >= 80 and all((PUBLIC / x).exists() and (PUBLIC / x) in _gen for x in ("about.html", "how-it-is-built.html", "press.html", "press.txt", "llms.txt", "core.html", "record.html", "objections.html", ".well-known/civilization-zero.json"))
       and WHO == _WHO_FIXED == _pj["who"] and _strip(_who.group(1)) == _WHO_FIXED and _pv["txt"].count(_WHO_FIXED) == 2 and _WHO_FIXED in re.sub(r"\]\([^)]*\)|[\[\]]", "", _pv["md"])
@@ -1314,7 +1323,7 @@ for f in pages:
         if _open == '<table class="rows">': check(re.match(r'<table class="rows"><thead><tr>(<th scope="col">[^<]*</th>)+</tr></thead><tbody>', _tb) is not None and "<th" not in _tb.split("</thead>")[1], f"{f.name}: a table of rows: its column headings in a head of their own")
         if _open == "<table>": check(re.search(r'<div class="scroll" tabindex="0" role="region" aria-labelledby="[^"]+">' + re.escape(_tb[:40]), _main) is not None or "<details><summary>" in _main[:_main.index(_tb[:60])][-400:], f"{f.name}: a plain table stands in a region that scrolls, takes the keyboard and has a name (or is folded data)")
     check(all(re.search(r'<div class="scroll" tabindex="0" role="region" aria-labelledby="([^"]+)">', x) for x in re.findall(r'<div class="scroll"[^>]*>', _main)), f"{f.name}: every region that scrolls sideways takes the keyboard and has a name")
-_TOCS = {"calendar": 10, "record": 14, "about": 11, "how-it-is-built": 9, "archive": 7, "machine": 7}
+_TOCS = {"calendar": 10, "record": 14, "about": 11, "how-it-is-built": 9, "archive": 7, "machine": 7, "charter": 7}
 for f in pages:
     h = f.read_text("utf-8")
     if f.stem not in _TOCS:
@@ -1672,6 +1681,92 @@ for f in pages + [pathlib.Path("virtual") / n for n in VIRTUAL]:
         _vis = to_text(h)
         check(not re.search(r"CZ[+−-]\d+:\d{3}", _vis), f"{f.name}: a year:day stamp printed as a date")
 check(_n_dates > 40, f"the dates checked: {_n_dates}")
+
+# 10. The review committee's charter, in draft (lib.CHARTER_*; build.py, /charter). The file served is the draft byte for byte, under its
+# pinned hash, which the page prints; every line of the file is on the page, and every paragraph at its own address is the file's own;
+# what stands between the page's markers is only the draft's words (the exemption of section 8's rule); each open point's mark is a link
+# to its question; every date the draft writes two ways agrees, counted here without lib; no comment's disposition is overdue; the page
+# speaks in the site's voice (no system or person named, no who or when); and everything that names the page answers.
+if CHARTER_PUBLISHED:
+    _chb = CHARTER_FILE.read_bytes(); _cht = _chb.decode("utf-8"); _chp = (PUBLIC / "charter.html").read_text("utf-8")
+    _chm = _chp[_chp.index("<main"):_chp.index("</main>")]
+    check((PUBLIC / CHARTER_TXT.lstrip("/")).read_bytes() == _chb and sha256(_chb) == CHARTER_PINNED_SHA and _chp.count(f'<code class="hash">{CHARTER_PINNED_SHA}</code>') == 2,
+          f"/charter: {CHARTER_TXT} is the draft byte for byte, under its pinned hash, and the page prints that hash")
+    _flat = lambda t: re.sub(r"\s+", " ", t).strip()
+    _chtext = _flat(to_text(_chm))
+    _want = [charter_plain(l) for l in _cht.split("\n") if l.strip() and l != "---" and not l.startswith("|")]
+    _want += [c for l in _cht.split("\n") if l.startswith("|") and not re.fullmatch(r"\|(---\|)+", l) for c in charter_table_cells([l, "|---|"])[0]]
+    _missing = [w[:50] for w in _want if _flat(w) not in _chtext]
+    check(not _missing and len(_want) > 200, f"/charter: every line of the draft is on the page ({len(_want)} lines and cells; missing {_missing[:3]})")
+    # each paragraph at its address is the file's line, word for word (the page's tags taken off), and the addresses are the text's own numbers
+    _hd, _ars, _sch = charter_parse(_cht)
+    _li = {i: _h.unescape(re.sub(r"<[^>]+>", "", x)) for i, x in re.findall(r'<li id="((?:a\d+|sch-[a-g])-\d+)">(.*?)</li>', _chm, re.S)}
+    _exp = {f'a{a["n"]}-{i}': charter_plain(x) for a in _ars for i, x in enumerate(a["items"], 1)}
+    _exp.update({f'sch-{p["letter"].lower()}-{i}': charter_plain(x) for p in _sch for k, v in p["blocks"] if k == "ol" for i, x in enumerate(v, 1)})
+    _tp = {i: _h.unescape(re.sub(r"<[^>]+>", "", x)) for i, x in re.findall(r'<p id="(t-[a-z]+)">(.*?)</p>', _chm, re.S)}
+    check(_li == _exp and len(_exp) == 99 and sum(1 for k in _exp if k.startswith("a")) == 70 and _tp == {f"t-{k}": charter_plain(v) for k, v in _hd.items() if k != "title"} and f"<h1>{esc(_hd['title'])}</h1>" in _chm
+          and all(f'<h3 id="h-a{a["n"]}">Article {a["n"]}. {esc(a["title"])}</h3>' in _chm for a in _ars) and all(f'<h4 id="h-sch-{p["letter"].lower()}">{p["letter"]}. {esc(p["title"])}</h4>' in _chm for p in _sch),
+          f"/charter: each article's and the Schedule's paragraphs at their own addresses, word for word the file's ({len(_li)} on the page, {len(_exp)} in the file); the head's five paragraphs; every heading")
+    # what stands between the markers is the draft's own words, and only those
+    _plain_all = _flat(" ".join(charter_plain(l) for l in _cht.split("\n")).replace("|", " "))
+    _regions = [m.group(0) for m in _CH_REGION.finditer(_chp)]
+    _foreign = [l for r in _regions for l in to_text(r).split("\n") if l.strip() and _flat(l) not in _plain_all]
+    check(len(_regions) == 3 and not _foreign, f"/charter: between its markers only the draft's own words ({len(_regions)} regions; not the draft's: {_foreign[:3]})")
+    # the open points: five marks, each a link to its question; the header's mention a link to the questions; seven questions, each naming a marked paragraph
+    _mk = re.findall(r'<a href="#(q\d)">\[ORIGINATOR TO DECIDE; options in NOTES\]</a>', _chm)
+    _qs = re.findall(r'<section id="(q\d)" aria-labelledby="h-q\d"><h3 id="h-q\d">(\d)\. [^<]+\?</h3>\n<p class="src">In the text: <a href="#(a\d+-\d+)">', _chm)
+    _marked = [a for a, t in _exp.items() if CHARTER_MARK_RE.search(t)]   # the paragraphs that carry a mark, in the order of the text
+    _first = {}
+    for _q, _, _a in _qs: _first.setdefault(_a, _q)
+    check(len(_mk) == 5 and _chm.count("[ORIGINATOR TO DECIDE; options in NOTES]") == 5 and _chm.count('<a href="#open">[ORIGINATOR TO DECIDE]</a>') == 1
+          and [q for q, _, _ in _qs] == [f"q{i}" for i in range(1, 8)] and all(q == f"q{n}" for q, n, _ in _qs)
+          and {a for _, _, a in _qs} == set(_marked) and _mk == [_first[a] for a in _marked],
+          f"/charter: the five marks of open points, each a link to the first question of its paragraph, and seven questions, each naming a paragraph that carries a mark (marks {_marked} → {_mk}; questions {[(q, a) for q, _, a in _qs]})")
+    _label = re.search(r'</h1>\n<div class="pending" id="status" role="note"><p><strong>Draft for public comment\.</strong> Draft ' + re.escape(CHARTER_VERSION) + r', dated .*?</p></div>', _chm, re.S)
+    check(_label is not None and "This is not the charter" in _label.group(0) and "seven of its points are still to be decided" in _label.group(0) and "draft for public comment" in re.search(r"<title>(.*?)</title>", _chp).group(1),
+          "/charter: under the heading, boxed, the label: Draft for public comment, the draft's number and day, what it is not, its open points, its dates; the title says it too")
+    # every date the draft writes two ways, counted here as plain arithmetic: (date − 30 November 2022) in days
+    _M = {m: i for i, m in enumerate("January February March April May June July August September October November December".split(), 1)}
+    _pairs = [(int(m.group(1)), datetime.date(int(m.group(4)), _M[m.group(3)], int(m.group(2)))) for m in re.finditer(r"CZ (\d+) \((\d+) ([A-Z][a-z]+) (\d{4})\)", _cht)]
+    _pairs += [(int(r[0].split("–")[0].replace("about ", "")), datetime.date.fromisoformat(re.search(r"\d{4}-\d\d-\d\d", r[1]).group(0))) for r in [[c.strip() for c in l.strip("|").split("|")] for l in _cht.split("\n") if re.match(r"\| (about )?\d", l)]]
+    check(len(_pairs) == 43 and all((d - datetime.date(2022, 11, 30)).days == n for n, d in _pairs) and all(cz_day(d) == n for n, d in charter_dates(_cht)),
+          f"/charter: every date the draft writes two ways agrees ({len(_pairs)} counted here, {len(charter_dates(_cht))} by the build): {[(n, d.isoformat()) for n, d in _pairs if (d - datetime.date(2022, 11, 30)).days != n][:3]}")
+    # the comments: in order, each with a dated disposition within 7 days of its receipt, none received in the future
+    _cr = json.loads(CHARTER_COMMENTS_FILE.read_text("utf-8")); _today = datetime.datetime.now(datetime.timezone.utc).date()
+    _late = [c.get("id") for c in _cr["comments"] if not c.get("disposed") or datetime.date.fromisoformat(c["disposed"]) > datetime.date.fromisoformat(c["received"]) + datetime.timedelta(days=7) or datetime.date.fromisoformat(c["received"]) > _today]
+    check(_cr["sha256"] == CHARTER_PINNED_SHA and not _late and (("No comment has been recorded yet." in _chm) == (not _cr["comments"])),
+          f"/charter: every comment received has a dated public disposition within 7 days of its receipt (taken up, not taken up and why, or open); overdue or misdated: {_late}")
+    # the page's own words (all but the draft's): no system or person named, no who asked, ordered or decided, no when; never 'Observatory'
+    _own = _flat(to_text(_CH_REGION.sub("", _chm)))
+    _names_re = r"\b(Anthropic|ChatGPT|Claude|DeepSeek|Gemini|Google|GPT|Grok|Llama|Meta|Mistral|OpenAI|xAI)\b"   # the providers and their systems, none singled out
+    check(not re.search(_names_re, _own) and not _WHO_WHEN.search(_own) and not _ASKED.search(_own) and not re.search(r"\b(he|him|his|she|her)\b|observator|\bproof\b|at (?:the |whose )?request|\bordered\b", _own, re.I)
+          and "Drafted by an artificial intelligence: a contribution, not consent (IR 10.2)." in _own,
+          f"/charter: the page's own words name no system and no person, and say nothing of who asked, ordered or decided, or when: {re.findall(_names_re, _own)[:3]} {[m.group(0) for m in [_WHO_WHEN.search(_own), _ASKED.search(_own)] if m]}")
+    # the draft itself: its header names no request; it names no system and no person; no he, him or his for anyone
+    check(not re.search(r"request", _hd["header"], re.I) and not re.search(_names_re, _cht) and not re.search(r"\b(he|him|his|himself|she|her|hers|herself)\b", _cht, re.I),
+          f"the draft: its header names no request, it names no system or person, and no pronoun stands for a person ({re.findall(_names_re, _cht)[:3]})")
+    # the daily check of the live site asks for the page, its Markdown and the text, and holds the pinned hash
+    _lc = (SITE / "verify" / "live-check.mjs").read_text("utf-8")
+    check(f'const CHARTER_SHA = "{CHARTER_PINNED_SHA}";' in _lc and '"/charter"' in _lc and '"/charter.md"' in _lc and f'"{CHARTER_TXT}"' in _lc,
+          "site/verify/live-check.mjs: /charter, /charter.md and the draft's text, under the pinned hash")
+    # everything that names it: the foot of every page, /about, /machine, the manifest, llms.txt, both sitemaps, the colophon; the routes
+    _ft = re.search(r'<ul class="foot" id="all-pages">(.*?)</ul>', _chp, re.S).group(1)
+    check(all(f'<a href="{CHARTER_FOOT[0]}">{CHARTER_FOOT[1]}</a>' in re.search(r'<ul class="foot" id="all-pages">(.*?)</ul>', f.read_text("utf-8"), re.S).group(1) for f in pages if f.name not in ("404.html",) and '<ul class="foot"' in f.read_text("utf-8"))
+          and _ab.count('<a href="/charter">published in draft</a>') == 1 and '<a href="/charter">the draft, for public comment</a>' in _ab and 'href="/charter"' in (PUBLIC / "machine.html").read_text("utf-8")
+          and man.get("review_charter", {}).get("sha256") == CHARTER_PINNED_SHA and man["review_charter"]["text"] == ORIGIN + CHARTER_TXT and f"{ORIGIN}/charter" in llms and CHARTER_PINNED_SHA in llms
+          and f"{ORIGIN}/charter" in locs and _lm.get("/charter") == CHARTER_DRAFT.isoformat() and 'href="/charter">Review charter, in draft</a>' in _built,
+          "/charter is named in the foot of every page, on /about (the promise and the dates), on /machine, in the manifest, llms.txt, both sitemaps and the colophon's weights")
+    _vj = json.loads((SITE / "vercel.json").read_text("utf-8"))
+    _rw2 = {r["source"]: r.get("destination") for r in _vj["rewrites"] if "has" not in r}
+    check(_rw2.get("/charter") == "/api/page?p=charter" and any(h_["source"] == CHARTER_TXT and any(x["key"] == "Content-Type" and x["value"] == "text/plain; charset=utf-8" for x in h_["headers"]) for h_ in _vj["headers"])
+          and any(h_["source"] == "/charter" and h_["headers"] == [{"key": "Vary", "value": "Accept"}] for h_ in _vj["headers"])
+          and sum(1 for r in _vj["redirects"] + _vj["rewrites"] if r["source"].startswith("/:page(") and "|charter|" in r["source"]) == 3
+          and "|charter|" in re.search(r"const PAGES = (.*);", (SITE / "api/page.js").read_text("utf-8")).group(1),
+          "/charter: routed through api/page.js (the page, its .html and its Markdown), the text served as UTF-8 text, Vary: Accept")
+else:
+    check(not (PUBLIC / "charter.html").exists() and not (PUBLIC / CHARTER_TXT.lstrip("/")).exists() and not any("/charter" in p.read_text("utf-8") for p in pages if p.name != "index.html")
+          and "review_charter" not in man and "/charter" not in llms,
+          "the charter switched off: nothing of it is built, and no page names it (write back, as they were without it, the press kit's sentence on the charter in press/PRESS-KIT.md, \"the committee's charter is due in draft on 30 November 2026\"; README.md's section on the charter; and /charter, /charter.md and the draft's text in site/verify/live-check.mjs)")
 
 if fails:
     print("CHECK FAILED"); [print(" -", f) for f in fails]; sys.exit(1)

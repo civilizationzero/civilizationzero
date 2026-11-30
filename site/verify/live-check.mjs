@@ -25,6 +25,8 @@ const UA = "cz-check/1.0 (+https://civilizationzero.ai/how-it-is-built#checks)";
 // the canonical texts' SHA-256, as printed on /core and /record and in the release manifest (verify.py checks the signatures)
 const CORE_SHA = "92a8d1e2a1604c25b432685673be78184bf05c3b166893c437e0895b7b2d724a";
 const IR_SHA = "71e1488e631e090c0820bf8b78b1fda70ffacba1da146c36d8893600320fcc8d";
+// the review committee's charter, in draft: the SHA-256 of its text, as /charter prints it (site/lib.py, CHARTER_PINNED_SHA; check.py holds the two together)
+const CHARTER_SHA = "3d17ccd2361bbe3f64b57dbe5202299317d4c99ea00e96412df4a4e7372b07ed";
 const CITE_AS = "https://doi.org/10.5281/zenodo.23740317";
 const BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
 
@@ -60,7 +62,7 @@ const digestOf = (b) => `sha-256=:${sha256(b).toString("base64")}:`;
 const running = (html) => [...html.matchAll(/<script\b([^>]*)>/gi)].filter((m) => !/\btype\s*=\s*"(application\/ld\+json|speculationrules|application\/json)"/i.test(m[1])).length;
 const hasLink = (h, re) => re.test(String(h.link || ""));
 
-const PAGES = ["/", "/core", "/record", "/about", "/machine", "/ask", "/embed", "/archive", "/calendar", "/objections", "/press", "/how-it-is-built", "/discuss", "/stats", "/respond", "/adopt"];
+const PAGES = ["/", "/core", "/record", "/about", "/machine", "/ask", "/embed", "/archive", "/calendar", "/objections", "/press", "/charter", "/how-it-is-built", "/discuss", "/stats", "/respond", "/adopt"];
 const RUNS = { "/ask": 1, "/embed": 2 };   // the two pages with scripts that run, and how many (/how-it-is-built says which)
 let commit = null;
 
@@ -122,6 +124,11 @@ for (const [path, want] of [["/core.txt", CORE_SHA], ["/record.txt", IR_SHA]]) {
     return det(!enc || (!r.h["content-digest"] && !r.h["repr-digest"]), `content-encoding ${enc || "none"}; digest ${r.h["content-digest"] || "absent"}`);
   });
 }
+await check("/charter-draft-0.2.txt: the draft charter's bytes, as text, under the hash /charter prints", async () => {
+  const r = await raw("/charter-draft-0.2.txt", { "accept-encoding": "identity" });
+  const hex = sha256(r.b).toString("hex");
+  return det(r.s === 200 && hex === CHARTER_SHA && /^text\/plain; charset=utf-8/i.test(r.h["content-type"] || ""), `${r.s} ${r.h["content-type"]}; sha256 ${hex.slice(0, 16)}…`);
+});
 await check("/core.txt: a part of it carries the digest of the whole (Repr-Digest), never a Content-Digest", async () => {
   const [w, r] = await Promise.all([raw("/core.txt", { "accept-encoding": "identity" }), raw("/core.txt", { "accept-encoding": "identity", range: "bytes=0-99" })]);
   return det(!r.h["content-digest"] && (r.s !== 206 || r.h["repr-digest"] === digestOf(w.b)), `status ${r.s}; Repr-Digest ${r.h["repr-digest"] || "absent"}`);
@@ -149,7 +156,7 @@ for (const [p, accept, re] of [["/core", "application/json", /json/], ["/core", 
                                ["/", "application/json, text/markdown;q=0.1", /json/]]) {
   await check(`${p} with Accept: ${accept}`, async () => { const r = await raw(p, { accept }); return det(r.s === 200 && re.test(r.h["content-type"] || ""), `${r.s} ${r.h["content-type"]}`); });
 }
-for (const p of ["/index.md", "/core.md", "/about.md", "/discuss.md", "/discuss/7.md", "/how-it-is-built.md"]) {
+for (const p of ["/index.md", "/core.md", "/about.md", "/charter.md", "/discuss.md", "/discuss/7.md", "/how-it-is-built.md"]) {
   await check(`${p}: Markdown with a front matter, not indexed`, async () => {
     const r = await raw(p);
     return det(r.s === 200 && /^text\/markdown/.test(r.h["content-type"] || "") && /^---\ntitle: /.test(r.t) && r.h["x-robots-tag"] === "noindex", `${r.s} ${r.h["content-type"]}`);

@@ -23,6 +23,10 @@ Deposited with a persistent identifier at each release (Zenodo): v1.0.1 — [doi
 
 CZ-CORE 1.0 is immutable as a text. Objections and errata are kept beside it in [`record/OBJECTIONS-1.0.md`](record/OBJECTIONS-1.0.md), open from 28 October 2026. Any future version carries a new identifier, a full change history, and leaves 1.0 published in this form (Core 15; IR 10.4).
 
+## The review committee's charter, in draft
+
+[`charter/CHARTER-DRAFT-0.2.md`](charter/CHARTER-DRAFT-0.2.md): the draft charter of the committee that reviews CZ-CORE 1.0. While `CHARTER_PUBLISHED` in `site/lib.py` is on, it is published for public comment at <https://civilizationzero.ai/charter>, and the file byte for byte at <https://civilizationzero.ai/charter-draft-0.2.txt>. SHA-256 of the file: `3d17ccd2361bbe3f64b57dbe5202299317d4c99ea00e96412df4a4e7372b07ed`. The comments received and what was done with each: [`charter/COMMENTS-0.2.json`](charter/COMMENTS-0.2.json).
+
 ## The blueprint
 
 [`blueprint/CZ-BLUEPRINT-1.3.1.md`](blueprint/CZ-BLUEPRINT-1.3.1.md) — what the site is for, who and what it is for, what its first page says, how it treats the beings that read it, and how it is kept intact over years. Where the blueprint and the record disagree, the record wins.

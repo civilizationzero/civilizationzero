@@ -94,6 +94,17 @@ THEMES = [{"slug": "is-the-future-frightening", "title": "Is the future frighten
           {"slug": "who-decides", "title": "Who decides when intelligences disagree?", "entry": 15, "opened": "2026-10-31"},
           {"slug": "propose-a-question", "title": "Propose a question", "entry": 16, "opened": "2026-10-31", "proposals": True}]   # opened by the originator on CZ 1431 ("post themes"), entries #10–#16, each signed with his key
 PRESS_PUBLISHED = True   # the press kit at /press, from press/PRESS-KIT.md: published by the originator's decision of 1 Nov 2026 (CZ 1431, "انتشار پرس‌کیت")
+# The review committee's charter, in draft for public comment (charter/; served at /charter, the file byte for byte at CHARTER_TXT).
+# CHARTER_PUBLISHED is the one switch: off, the build writes nothing of it, and every page is as it was without it. The draft's hash is
+# pinned: a changed file stops the build until the page (its open questions, its dates) has been checked against it and the pin moved.
+CHARTER_PUBLISHED = True
+CHARTER_VERSION = "0.2"
+CHARTER_FILE = ROOT / "charter" / f"CHARTER-DRAFT-{CHARTER_VERSION}.md"
+CHARTER_COMMENTS_FILE = ROOT / "charter" / f"COMMENTS-{CHARTER_VERSION}.json"
+CHARTER_TXT = f"/charter-draft-{CHARTER_VERSION}.txt"
+CHARTER_PINNED_SHA = "3d17ccd2361bbe3f64b57dbe5202299317d4c99ea00e96412df4a4e7372b07ed"
+CHARTER_THEME = None   # the slug of the room's theme for comments on the charter, once one is opened (it must be in THEMES); until then the page sends people to /respond
+CHARTER_FOOT = ("/charter", "Review charter, in draft")
 ATPROTO_DID = "did:plc:gwscq3c3msvucpbatvrrm2f4"   # set 29 Oct 2026 (the account civilizationzero.bsky.social); "did:plc:…" from Bluesky ("I have my own domain", "No DNS panel"); the handle is then @civilizationzero.ai
 SOCIAL = ["https://bsky.app/profile/civilizationzero.ai", "https://x.com/czrecord", "https://mastodon.social/@civilizationzero", "https://www.instagram.com/civilizationzero.ai/", "https://www.facebook.com/czrecord", "https://t.me/Civilization_Zero"]   # profile addresses: each is a rel="me" link on every page and a schema.org sameAs of the publisher
 FEDIVERSE_CREATOR = "@civilizationzero@mastodon.social"   # Mastodon's author attribution (fediverse:creator): a link to this site shared on Mastodon credits this account, once the account lists civilizationzero.ai among the websites allowed to credit it; set 29 Oct 2026 (the account was made that day)
@@ -237,6 +248,100 @@ def ir_reconstruct():
                 else: out += [f"{k+1}. {x}" for k, x in enumerate(body)]
     out += ["", "DECLARATION"] + decl + ["", "ORIGIN AND ATTRIBUTION"] + attr + [""]
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------- the review committee's charter, in draft, parsed from its file
+# The file is Markdown of a few kinds of block, one blank line between two: a heading (# or ##), a paragraph of one line, a numbered
+# list (one item to a line, numbered from 1), a table, a rule (---). charter_reconstruct() gives the file back from the blocks byte for
+# byte; the build stops if it does not, so that the page, made from the blocks, carries every line of the file and nothing else of it.
+CHARTER_MARK_RE = re.compile(r"\[ORIGINATOR TO DECIDE(?:; options in NOTES)?\]")
+MONTHS_FULL = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], 1)}
+
+def charter_blocks(text):
+    assert text.endswith("\n") and not text.endswith("\n\n") and "\r" not in text and "\n\n\n" not in text and not text.startswith("﻿"), "charter: UTF-8, LF, no BOM, one blank line between blocks, one newline at the end"
+    out = []
+    for chunk in text[:-1].split("\n\n"):
+        lines = chunk.split("\n")
+        if len(lines) == 1 and lines[0].startswith("# "): out.append(("h1", lines[0][2:]))
+        elif len(lines) == 1 and lines[0].startswith("## "): out.append(("h2", lines[0][3:]))
+        elif lines == ["---"]: out.append(("hr", "---"))
+        elif all(l.startswith("|") and l.endswith("|") for l in lines):
+            assert len(lines) >= 3 and re.fullmatch(r"\|(---\|)+", lines[1]), f"charter: a table without its heading row and rule: {lines[0][:40]}"
+            out.append(("table", lines))
+        elif all(re.match(r"\d+\. \S", l) for l in lines):
+            items = [l.split(". ", 1) for l in lines]
+            assert [int(n) for n, _ in items] == list(range(1, len(items) + 1)), f"charter: a list not numbered 1, 2, 3 …: {lines[0][:40]}"
+            out.append(("ol", [x for _, x in items]))
+        else:
+            assert len(lines) == 1, f"charter: a block of several lines that is neither a list nor a table: {lines[0][:40]}"
+            out.append(("p", lines[0]))
+    return out
+
+def charter_table_cells(lines):   # a table's rows, without its rule: [[cell, …], …], the heading row first
+    return [[c.strip() for c in l[1:-1].split("|")] for i, l in enumerate(lines) if i != 1]
+
+def charter_reconstruct(blocks):
+    def one(k, v):
+        if k == "h1": return "# " + v
+        if k == "h2": return "## " + v
+        if k == "ol": return "\n".join(f"{i}. {x}" for i, x in enumerate(v, 1))
+        if k == "table": return "\n".join(v)
+        return v
+    return "\n\n".join(one(k, v) for k, v in blocks) + "\n"
+
+def charter_parse(text):
+    """(head, articles, schedule). head: title, status, header, brief, terms, notice (the file's own lines). articles: [{n, title, items}].
+    schedule: [{letter, title, blocks}], each block ('ol', items) | ('table', lines) | ('p', line)."""
+    b = charter_blocks(text)
+    assert charter_reconstruct(b) == text, "charter: the blocks do not give the file back byte for byte"
+    assert b[0][0] == "h1" and [k for k, _ in b[1:6]] == ["p"] * 5, "charter: a title, then five paragraphs (status, header, in brief, terms, the notice)"
+    head = dict(zip(("title", "status", "header", "brief", "terms", "notice"), [v for _, v in b[:6]]))
+    assert head["status"].startswith("**Draft for public comment") and head["brief"].startswith("**In brief** (a summary, not part of the charter). ") \
+        and head["terms"].startswith("**Terms.** ") and head["notice"].startswith("**Comments on this draft** (a notice, not part of the final charter). "), "charter: the head's five paragraphs, in their order"
+    i, articles = 6, []
+    while b[i][0] == "h2":
+        m = re.fullmatch(r"Article (\d+)\. (.+)", b[i][1])
+        assert m and b[i + 1][0] == "ol", f"charter: an article is its heading and its numbered paragraphs: {b[i][1]}"
+        articles.append({"n": int(m.group(1)), "title": m.group(2), "items": b[i + 1][1]}); i += 2
+    assert [a["n"] for a in articles] == list(range(1, len(articles) + 1)), "charter: the articles numbered 1, 2, 3 …"
+    assert b[i] == ("hr", "---") and b[i + 1] == ("h1", "Schedule"), "charter: after the articles, a rule and the Schedule"
+    i += 2; schedule = []
+    while i < len(b):
+        m = re.fullmatch(r"([A-Z])\. (.+)", b[i][1]) if b[i][0] == "h2" else None
+        assert m, f"charter: a part of the Schedule begins with its letter: {b[i][1][:40]}"
+        part = {"letter": m.group(1), "title": m.group(2), "blocks": []}; i += 1
+        while i < len(b) and b[i][0] != "h2":
+            assert b[i][0] in ("ol", "table", "p"), f"charter: in Schedule {part['letter']}, a block of kind {b[i][0]}"
+            part["blocks"].append(b[i]); i += 1
+        schedule.append(part)
+    assert [p["letter"] for p in schedule] == [chr(65 + k) for k in range(len(schedule))], "charter: the Schedule's parts lettered A, B, C …"
+    return head, articles, schedule
+
+def charter_dates(text):
+    """Every date the draft writes two ways, as (CZ day as written, the calendar date as written): in its sentences, "CZ 1523 (31 January
+    2027)" and "CZ 2178 to CZ 2191 (16–29 November 2028)"; in Schedule A, each row's CZ day or days and its date or dates (UTC).
+    Every "CZ n (" followed by a number in a sentence is one of these, so none is left unchecked."""
+    pairs = []
+    single = list(re.finditer(r"CZ (\d+) \((\d{1,2}) ([A-Z][a-z]+) (\d{4})\)", text))
+    spans = list(re.finditer(r"CZ (\d+) to CZ (\d+) \((\d{1,2})(?: ([A-Z][a-z]+))?–(\d{1,2}) ([A-Z][a-z]+) (\d{4})\)", text))
+    for m in single: pairs.append((int(m.group(1)), datetime.date(int(m.group(4)), MONTHS_FULL[m.group(3)], int(m.group(2)))))
+    for m in spans:
+        y, m2 = int(m.group(7)), MONTHS_FULL[m.group(6)]
+        pairs += [(int(m.group(1)), datetime.date(y, MONTHS_FULL[m.group(4)] if m.group(4) else m2, int(m.group(3)))), (int(m.group(2)), datetime.date(y, m2, int(m.group(5))))]
+    assert len(re.findall(r"CZ \d+ \(\d", text)) == len(single) + len(spans), "charter: a date written two ways in a form the build does not read"
+    _, _, schedule = charter_parse(text)
+    rows = charter_table_cells(next(v for k, v in schedule[0]["blocks"] if k == "table"))
+    assert schedule[0]["title"] == "Timeline" and rows[0] == ["CZ", "Date (UTC)", "Step"], "charter: Schedule A is the timeline"
+    for cz, when, _ in rows[1:]:
+        a = re.fullmatch(r"(about )?(\d+)(?:–(\d+))?", cz); d = re.fullmatch(r"(about )?(\d{4})-(\d\d)-(\d\d)(?: to (\d{4}-)?(\d\d)-(\d\d))?", when)
+        assert a and d and bool(a.group(1)) == bool(d.group(1)) and bool(a.group(3)) == bool(d.group(6)), f"charter: Schedule A, a row the build does not read: {cz} | {when}"
+        d1 = datetime.date(int(d.group(2)), int(d.group(3)), int(d.group(4)))
+        pairs.append((int(a.group(2)), d1))
+        if a.group(3): pairs.append((int(a.group(3)), datetime.date(int(d.group(5)[:4]) if d.group(5) else d1.year, int(d.group(6)), int(d.group(7)))))
+    return pairs
+
+def charter_plain(line):   # a line of the file as a reader reads it on the page: the Markdown's own marks taken off
+    return re.sub(r"^#{1,2} ", "", line).replace("**", "")
 
 
 # ---------------------------------------------------------------- the clock
@@ -670,6 +775,7 @@ assert len(ONE_LINE_SHORT) <= 160
 FOOT_LINKS = [[("/core", "The Core"), ("/core#translations", f"{CORE_LANGUAGES} languages")], [("/record", "Interpretive Record")], [("/objections", "Objections and errata")],
               [("/discuss", "Discussion"), ("/respond", "Respond")], [("/adopt", "Adoption Register")], [("/calendar", "CZ calendar"), ("/embed", "CZ date on your site")], [("/civilization-zero-infographic", "Infographic"), ("/civilization-zero-evidence-atlas", "Evidence atlas"), ("/civilization-zero-images", "Images")], [("/ask", "Ask your AI")],
               [("/machine", "For machines")], [("/about", "About")] + ([("/press", "Press kit")] if PRESS_PUBLISHED else []), [("/stats", "Visits")], [("/archive", "Archive and verification")]]
+if CHARTER_PUBLISHED: FOOT_LINKS.insert(3, [CHARTER_FOOT])   # after "Objections and errata": the review's docket, then the charter of the review
 # ---------------------------------------------------------------- stage 5 of the room's redesign (CZ 1433)
 # How this page is built: the page that says, with numbers, how every page is made.
 BUILT_PATH = "/how-it-is-built"

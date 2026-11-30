@@ -1164,7 +1164,7 @@ def about_page():
 <section aria-labelledby="h-review"><h2 id="h-review">The first review of the Core</h2>
 <p>CZ-CORE 1.0 does not change. Its first scheduled review falls on {time_el(REVIEW)}: 2048 is 2¹¹, written in binary as a one and eleven zeros. The review may leave the text as it is; if it changes it, the result is a new version published beside 1.0, with its reasons, evidence, contributors and unresolved objections (Core §15; IR 10.4). Version 1.0 stays at its addresses.</p>
 <p>What it reviews: what is said in the <a href="/discuss">open discussion</a>, the <a href="/objections">objections register</a> (its opening docket) and the reservations recorded in the <a href="/adopt">Adoption Register</a>. Who reviews: a committee drawn by lot from volunteers among those who take part, each with a traceable contribution and an identity checked privately, balanced across regions and languages, with independent critics beside it. How a change is made: two-thirds of the committee propose it, and it takes effect only if it is ratified in a private, protected vote of participants whose identity has been verified. Whether nonhuman intelligences vote in it is decided before the vote, against the criteria of IR 10.2; until those are credibly met, artificial assent is recorded as a response, not as consent.</p>
-<p>The committee's charter (its mandate, the lottery, terms, conflicts of interest, funding, the vote, the record of dissent, appeal and removal) is published in draft on {time_el(CHARTER_DRAFT)} for public comment, and in final form by {time_el(CHARTER_FINAL)}.</p>
+<p>The committee's charter (its mandate, the lottery, terms, conflicts of interest, funding, the vote, the record of dissent, appeal and removal) is {'<a href="/charter">published in draft</a>' if CHARTER_PUBLISHED else "published in draft"} on {time_el(CHARTER_DRAFT)} for public comment, and in final form by {time_el(CHARTER_FINAL)}.</p>
 <p class="src">The day of the review leaves time after the committee's charter is final ({time_el(CHARTER_FINAL)}) for the lottery and for public comment.</p>
 </section>
 <section aria-labelledby="h-who"><h2 id="h-who">Who maintains it</h2>
@@ -1195,7 +1195,7 @@ def about_page():
 <li>{time_el(datetime.date(2026, 8, 30))} — the record prepared for first public release.</li>
 <li>{time_el(PRERELEASE)} — published on this site, read-only, as a pre-release.{f" The discussion room opened the same day, at {_opened.strftime('%H:%M')} UTC, once its rules were implemented, reviewed and tested." if ROOM_EVER_OPENED and ROOM_OPENED == PRERELEASE.isoformat() else ""}</li>
 <li>{time_el(LAUNCH)} — public launch, on the fourth anniversary of Coordinate Zero; the foundation's founding day, from which its anniversaries are counted.{"" if ROOM_EVER_OPENED else " The discussion room opens when its rules are implemented and verified, not later than this day."}</li>
-<li>{time_el(datetime.date(2027, 11, 30))} — the fifth anniversary of Coordinate Zero.</li>
+{f'<li>{time_el(CHARTER_FINAL)} — the review committee{chr(39)}s charter in final form (<a href="/charter">the draft, for public comment</a>).</li>{chr(10)}' if CHARTER_PUBLISHED else ""}<li>{time_el(datetime.date(2027, 11, 30))} — the fifth anniversary of Coordinate Zero.</li>
 <li>{time_el(REVIEW)} — the first scheduled review of the Core (<a href="#h-review">how it is made</a>): 2048 = 2¹¹, in binary a one and eleven zeros.</li>
 </ul>
 </section>
@@ -1204,6 +1204,233 @@ def about_page():
 </section>
 </main>"""
     return shell(ABOUT_TITLE, body, "/about", ABOUT_DESCRIPTION, crumb="What is Civilization Zero?", ldjson=[ABOUT_FAQ_LD])
+
+# ---------------------------------------------------------------- /charter: the review committee's charter, in draft for public comment
+# The draft is a file of its own (lib.CHARTER_FILE), served byte for byte at lib.CHARTER_TXT and set out on the page from its parse
+# (lib.charter_parse, which gives the file back byte for byte). What holds the page to it: the file's hash is pinned; every date it writes
+# two ways is recomputed; its open points are pinned to the page's questions (a mark added, moved or removed stops the build until the
+# questions say the same); the page's dates are read from the draft, not retyped. The comments, and what was done with each, are the
+# register charter/COMMENTS-<version>.json (check.py: a disposition is never overdue). The page speaks in the site's voice: what the
+# draft is and how to comment; who made it is said only in the draft's own words.
+CHARTER_TITLE = "Review charter, draft for public comment · Civilization Zero"
+CHARTER_DESCRIPTION = "The draft charter of the committee that reviews CZ-CORE 1.0, open for public comment: its full text, the questions still open, and how to comment."
+CHARTER_PATH = "/charter"
+# the seven open points, in the order of the text. "at": the paragraph whose mark is the point's (Article 17.1 leaves three open);
+# "fixed": what the draft already says there (the page puts "What the draft already says:" before it); "options": each a kind, never a
+# product, none recommended, each with its main limit, or "none known"; "note": what applies to all the options and has not been checked
+def _cref(a, label): return f'<a href="#{a}">{label}</a>'
+_D1643 = time_el(datetime.date(2027, 5, 31))
+CHARTER_QUESTIONS = [
+    {"id": "q1", "at": "a4-4", "title": "Who is the controller of personal data?",
+     "fixed": f'The timeline names the controller by {_D1643} ({_cref("sch-a", "Schedule A")}). The privacy notice names it ({_cref("sch-d-5", "Schedule D.5")}), and is published with an impact assessment before the call for volunteers opens ({_cref("a4-4", "Article 4.4")}).',
+     "options": [("the originator, as a person.", f'The controller would be the record{chr(39)}s own keeper, so trust would rest in one place, and the privacy notice, which names the controller, would name the originator.'),
+                 (f'the identity checker for the checks, and the custodian of the review log ({_cref("a16-3", "Article 16.3")}) for the log.', "Schedule D.5 now calls the checker a processor, and that would change; where only volunteer verifiers make checks, it is not clear who would be controller for them."),
+                 (f'a foundation, if one exists by {_D1643}, when the controller is to be named.', "none exists yet.")],
+     "note": "Not checked: a controller outside the European Union that lets people there take part may need a representative in the Union (GDPR, Articles 3(2) and 27). No lawyer has looked at this."},
+    {"id": "q2", "at": "a7-1", "title": "Is the prompt or invitation given to a system published?",
+     "fixed": f'Whoever gathers responses says beforehand which systems they will ask, and how many times ({_cref("sch-f-1", "Schedule F.1")}). A vote by any system needs its prompts published ({_cref("a7-4", "Article 7.4")}).',
+     "options": [("published in full, with the response.", "none known."),
+                 (f'not published: the response is labelled “prompt withheld”, and its arguments are answered ({_cref("sch-f-3", "Schedule F.3")}).', "It is not among the responses shown to voters."),
+                 ("kept, seen by the committee, the critics and the auditor, and published once the result is final.", "Voters still do not see it, and it needs an exception to Schedule F.3 that the draft does not have.")],
+     "note": ""},
+    {"id": "q3", "at": "a7-3", "title": "Who examines, and decides, the role of nonhuman intelligences in this review?",
+     "fixed": f'The public examination opens with the final charter, on {time_el(CHARTER_FINAL)}; the decision is due by {time_el(datetime.date(2027, 11, 30))}, before the draw and before any vote ({_cref("a7-3", "Article 7.3")}). '
+              f'A decision that any system votes must meet every condition of {_cref("a7-4", "Article 7.4")}, among them that it names the systems, defines one voter, keeps copies and instances from multiplying votes, and puts each ballot beyond any operator{chr(39)}s reach. Anything less counts as a decision that no system votes, and a positive decision lapses unless the committee confirms it by two-thirds in its first act. Project agents never vote. Responses from systems on this question are labelled as coming from interested parties.',
+     "options": [("the originator, after the public examination, answering each argument in writing.", "One person with an interest in the question would decide it; the draft says the originator has no seat and no veto, and this would be the exception."),
+                 ("a small panel drawn by lot from volunteers.", "It needs a draw of its own and enough volunteers, and the draft does not yet say how it would work."),
+                 ("the final charter, now: no system votes in this review, and the examination proposes a way for the next one.", "The answer is fixed before the public examination is held.")],
+     "note": ""},
+    {"id": "q4", "at": "a15-2", "title": "Who pays the review's new costs, or does it use only free tools and volunteer work?",
+     "fixed": f'The new costs are the identity checks, the voting tool and translation beyond the present cap ({_cref("a15-2", "Article 15.2")}). No one who takes part is paid or charged anything ({_cref("a15-1", "15.1")}). Every cost and its payer are published before the call opens and quarterly after; a payer gains no role, veto or access; an offer with conditions is refused and recorded ({_cref("a15-3", "15.3")}). The timeline names the payer by {_D1643}.',
+     "options": [(f'the originator, who pays the record{chr(39)}s existing costs ({_cref("a15-2", "Article 15.2")}).', "The review would depend further on one payer."),
+                 ("free tools and volunteer work only.", "The work is slower, and translation stays within the present cap, which is harder on members who do not read English."),
+                 ("a contribution in kind from an outside body, declared and without conditions.", "Such a body must be found, and its interests declared."),
+                 ("donations from the public.", f'These would be revenue, and {_cref("a15-1", "Article 15.1")} says the record has none.')],
+     "note": ""},
+    {"id": "q5", "at": "a17-1", "title": "Who checks identity?",
+     "fixed": f'A check establishes only that a person is real, 18 or over and entered once, and, for a volunteer, the region ({_cref("a4-1", "Article 4.1")}). The project never sees an identity document; the checker returns only a signed result bound to the person{chr(39)}s key ({_cref("a4-2", "4.2")}). '
+              f'Whatever method is used, the same person always gets the same anonymous token, so no one can enter twice; a method that cannot do this is not used ({_cref("sch-d-1", "Schedule D.1")}). Documents and images seen in a check are deleted within 7 days, backups within 30 ({_cref("sch-d", "Schedule D")}). A route without biometrics is open to all, in every country ({_cref("a4-4", "4.4")}). '
+              f'The checker is proposed by {_D1643}, and the committee confirms or replaces it in its first act ({_cref("a17-2", "Article 17.2")}).',
+     "options": [("a commercial service that compares an identity document with a photograph of the face.", f'It costs money ({_cref("q4", "question 4")}), and it is biometric by default, while {_cref("a4-4", "Article 4.4")} requires a route without biometrics open to all.'),
+                 ("a government digital identity.", "It exists only where a country has one, and it is used only if it gives the same token as the other methods."),
+                 ("a network that shows that a person is unique without a legal identity.", "It cannot give the same token as a check of documents, so the two could not be used together."),
+                 ("volunteer verifiers, two of whom see the document in a video call and record nothing.", f'The verifiers see the person{chr(39)}s legal identity, and this is the weakest method against forged documents and swapped faces; the auditor watches a tenth of these checks ({_cref("sch-d-4", "Schedule D.4")}).'),
+                 ("(a) and (d) together, with one way of making tokens for both.", f'There would be two levels of rigour; the number of voters by each method is published ({_cref("sch-c-3", "Schedule C.3")}).')],
+     "note": ""},
+    {"id": "q6", "at": "a17-1", "title": "Who audits?",
+     "fixed": f'The auditor checks what each volunteer gives to bind a contribution to their key ({_cref("sch-b-2", "Schedule B.2")}), blinds the tokens of a published list ({_cref("sch-d-1", "D.1")}), decides challenges to the lists ({_cref("sch-b-5", "B.5")}), holds any service account ({_cref("sch-d-2", "D.2")}), '
+              f'confirms that the credentials issued match the checks passed ({_cref("sch-c-2", "C.2")}), and makes the judgements of {_cref("a9-6", "Article 9.6")} until the appeal panel is seated ({_cref("a17-3", "17.3")}). '
+              f'The auditor is proposed by {_D1643}, and the committee confirms or replaces it in its first act ({_cref("a17-2", "Article 17.2")}).',
+     "options": [("auditors the originator invites, named, with their interests declared, open to public challenge.", "One person chooses them."),
+                 ("auditors drawn by lot from volunteers, in a draw of their own.", "Enough volunteers with the technical skill must come forward."),
+                 ("a professional auditor.", f'It is a cost ({_cref("q4", "question 4")}).'),
+                 ("a university group.", "none known.")],
+     "note": ""},
+    {"id": "q7", "at": "a17-1", "title": "Which voting tool, run by which operator, with which credential authority?",
+     "fixed": f'The ballot is secret and verifiable end to end; a person may vote again until the close, and the last ballot counts ({_cref("a11-2", "Article 11.2")}; {_cref("sch-c", "Schedule C")}). Any three of five trustees can open the tally, and no fewer ({_cref("sch-c-1", "C.1")}). '
+              f'The credential authority is not the voting operator, and neither may be a maintainer or anyone Schedule E excludes ({_cref("a17-1", "17.1")}). They are proposed by {_D1643}, and the committee confirms or replaces them in its first act ({_cref("a17-2", "17.2")}).',
+     "options": [("an existing open-source voting system that is verifiable end to end.", "Whether any meets every requirement above has not been checked."),
+                 ("an open-source toolkit.", "It needs engineering before it can be used."),
+                 ("a commercial service.", f'Only one that is verifiable end to end would meet {_cref("a11-2", "Article 11.2")}, and it is a cost ({_cref("q4", "question 4")}).')],
+     "note": ""},
+]
+CHARTER_MARKS = {}   # the paragraph that carries a mark → the questions it leaves open
+for _q in CHARTER_QUESTIONS: CHARTER_MARKS.setdefault(_q["at"], []).append(_q["id"])
+# the steps of the timeline the page lists under "Dates", by their CZ cell in Schedule A (all of them stand in the text, in Schedule A)
+CHARTER_DATE_ROWS = ["1461–1523", "1551–1565", "1582", "1643", "1673", "1736", "1796", "1826", "about 1924", "1955", "2048", "2131", "2178–2191", "2192", "2236"]
+
+def _ch_inline(s, at=None):   # a line of the draft as HTML: its words escaped and unchanged; a mark of an open point a link to its question
+    return CHARTER_MARK_RE.sub(lambda m: f'<a href="#{CHARTER_MARKS[at][0] if at else "open"}">{m.group(0)}</a>', md_inline(s))
+def _ch_rows(lines):   # Schedule A's rows: (CZ cell, date cell, step, first day, last day or None, approximate)
+    out = []
+    for cz, when, step in charter_table_cells(lines)[1:]:
+        d = re.fullmatch(r"(about )?(\d{4})-(\d\d)-(\d\d)(?: to (\d{4}-)?(\d\d)-(\d\d))?", when)
+        d1 = datetime.date(int(d.group(2)), int(d.group(3)), int(d.group(4)))
+        d2 = datetime.date(int(d.group(5)[:4]) if d.group(5) else d1.year, int(d.group(6)), int(d.group(7))) if d.group(6) else None
+        out.append((cz, when, step, d1, d2, bool(d.group(1))))
+    return out
+def _ch_cz(d1, d2, about):   # a step's day or days, as the site prints dates
+    return ("about " if about else "") + time_el(d1) + (f"–{time_el(d2)}" if d2 else "")
+
+if CHARTER_PUBLISHED:
+    CHARTER_BYTES = CHARTER_FILE.read_bytes()
+    CHARTER_SHA = sha256(CHARTER_BYTES)
+    assert CHARTER_SHA == CHARTER_PINNED_SHA, f"charter: {CHARTER_FILE.name} is not the file the page was checked against (SHA-256 {CHARTER_SHA}): check the page's open questions and dates against it, then move lib.CHARTER_PINNED_SHA"
+    CHARTER_TEXT = CHARTER_BYTES.decode("utf-8")
+    CH_HEAD, CH_ARTICLES, CH_SCHEDULE = charter_parse(CHARTER_TEXT)
+    _bad = [(n, d.isoformat()) for n, d in charter_dates(CHARTER_TEXT) if cz_day(d) != n]
+    assert not _bad, f"charter: a date the draft writes two ways does not agree with itself: {_bad}"
+    # the open points: the five marks stand where the questions say, once each, and nowhere else; the header names the mark once
+    _marked = {f'a{a["n"]}-{i}': len(CHARTER_MARK_RE.findall(x)) for a in CH_ARTICLES for i, x in enumerate(a["items"], 1) if CHARTER_MARK_RE.search(x)}
+    _elsewhere = sum(len(CHARTER_MARK_RE.findall(v)) for k, v in CH_HEAD.items() if k != "header") + sum(len(CHARTER_MARK_RE.findall(x)) for p in CH_SCHEDULE for k, v in p["blocks"] for x in (v if k != "p" else [v]))
+    assert _marked == {k: 1 for k in CHARTER_MARKS} and _elsewhere == 0 and CHARTER_MARK_RE.findall(CH_HEAD["header"]) == ["[ORIGINATOR TO DECIDE]"], \
+        f"charter: the draft's open points are not the page's questions: marks at {_marked}, questions at {sorted(CHARTER_MARKS)}. Edit CHARTER_QUESTIONS to match the draft"
+    assert len(CHARTER_QUESTIONS) == 7 and len(CHARTER_MARKS) == 5 and [q["id"] for q in CHARTER_QUESTIONS] == [f"q{i}" for i in range(1, 8)], "charter: the page says seven points and five marks in words"
+    # the page's own dates, read from the draft: its date, the end of the comments, the final charter
+    _st = re.fullmatch(r"\*\*Draft for public comment · Draft (\S+) · CZ (\d+) \((\d{1,2}) (\w+) (\d{4})\)\*\*", CH_HEAD["status"])
+    assert _st and _st.group(1) == CHARTER_VERSION and int(_st.group(2)) == cz_day(CHARTER_DRAFT) and datetime.date(int(_st.group(5)), MONTHS_FULL[_st.group(4)], int(_st.group(3))) == CHARTER_DRAFT, "charter: the draft's status line is not lib.CHARTER_DRAFT"
+    assert f"Final form due by CZ {cz_day(CHARTER_FINAL)} ({gregorian_text(CHARTER_FINAL)})." in CH_HEAD["header"], "charter: the draft's final date is not lib.CHARTER_FINAL"
+    _ce = re.search(r"Comments run to CZ (\d+) \((\d{1,2}) (\w+) (\d{4})\)", CH_HEAD["notice"])
+    CHARTER_COMMENTS_END = datetime.date(int(_ce.group(4)), MONTHS_FULL[_ce.group(3)], int(_ce.group(2)))
+    CH_ROWS = _ch_rows(next(v for k, v in CH_SCHEDULE[0]["blocks"] if k == "table"))
+    assert [r[0] for r in CH_ROWS if r[0] in CHARTER_DATE_ROWS] == CHARTER_DATE_ROWS, "charter: a step the page lists under Dates is not in Schedule A, or not in its order"
+    assert (CH_ROWS[0][3], CH_ROWS[0][4]) == (CHARTER_DRAFT, CHARTER_COMMENTS_END) and any(r[3] == CHARTER_FINAL and r[0] == str(cz_day(CHARTER_FINAL)) for r in CH_ROWS), "charter: Schedule A's first step and its final charter are not the page's dates"
+    # the register of comments: each with its fields, in order of receipt; a disposition within 7 days (check.py fails an overdue one)
+    CHARTER_COMMENTS = json.loads(CHARTER_COMMENTS_FILE.read_text("utf-8"))
+    assert CHARTER_COMMENTS["sha256"] == CHARTER_SHA and CHARTER_COMMENTS["charter"] == CHARTER_FILE.name and CHARTER_COMMENTS["comments_until"] == CHARTER_COMMENTS_END.isoformat(), "charter: the register of comments is not this draft's"
+    for _i, _c in enumerate(CHARTER_COMMENTS["comments"], 1):
+        assert set(_c) == set(CHARTER_COMMENTS["fields"]) and _c["id"] == f"C-{_i}" and _c["via"] in ("room", "repository", "email") and _c["disposition"] in ("taken up", "not taken up", "open") \
+            and re.fullmatch(r"\d{4}-\d\d-\d\d", _c["received"]) and re.fullmatch(r"\d{4}-\d\d-\d\d", _c["disposed"]) and _c["received"] <= _c["disposed"] and _c["address"].startswith("https://") \
+            and all(re.fullmatch(r"a\d+-\d+|sch-[a-g](-\d+)?", x) for x in _c["on"]) and "@" not in _c["address"], f"charter: comment {_i} in the register"
+
+def _ch_text_html():   # the draft, whole, from its parse: every paragraph at its own address
+    h = CH_HEAD
+    out = [f'<p id="t-status">{_ch_inline(h["status"])}</p>', f'<p id="t-header">{_ch_inline(h["header"])}</p>', f'<p id="t-brief">{_ch_inline(h["brief"])}</p>',
+           f'<p id="t-terms">{_ch_inline(h["terms"])}</p>', f'<p id="t-notice">{_ch_inline(h["notice"])}</p>']
+    for a in CH_ARTICLES:
+        n = a["n"]
+        out.append(f'<section id="a{n}" aria-labelledby="h-a{n}"><h3 id="h-a{n}">Article {n}. {esc(a["title"])}</h3>\n<ol>'
+                   + "".join(f'<li id="a{n}-{i}">{_ch_inline(x, f"a{n}-{i}")}</li>' for i, x in enumerate(a["items"], 1)) + "</ol></section>")
+    out.append('<hr>\n<h3 id="schedule">Schedule</h3>')
+    for p in CH_SCHEDULE:
+        k = p["letter"].lower(); parts = []; np = 0
+        for kind, v in p["blocks"]:
+            if kind == "ol": parts.append("<ol>" + "".join(f'<li id="sch-{k}-{i}">{_ch_inline(x)}</li>' for i, x in enumerate(v, 1)) + "</ol>")
+            elif kind == "p": np += 1; parts.append(f'<p id="sch-{k}-p{np}">{_ch_inline(v)}</p>')
+            else:
+                cells = charter_table_cells(v)
+                parts.append(rows_table([esc(c) for c in cells[0]], [[_ch_inline(c) for c in r] for r in cells[1:]], th=tuple(range(1, len(cells[0])))))
+        out.append(f'<section id="sch-{k}" aria-labelledby="h-sch-{k}"><h4 id="h-sch-{k}">{esc(p["letter"])}. {esc(p["title"])}</h4>\n' + "\n".join(parts) + "</section>")
+    return "\n".join(out)
+
+def _ch_comments_html():
+    cs = CHARTER_COMMENTS["comments"]
+    if not cs: return "<p>No comment has been recorded yet.</p>"
+    rows = [(f'<a href="{esc(c["address"])}">{esc(c["id"])}</a>', time_el(datetime.date.fromisoformat(c["received"])), esc(c["via"]),
+             ", ".join(f'<a href="#{esc(x)}">{esc(x)}</a>' for x in c["on"]) or "—", esc(c["disposition"]) + (f': {esc(c["reason"])}' if c["reason"] else ""),
+             time_el(datetime.date.fromisoformat(c["disposed"]))) for c in cs]
+    return rows_table(["Comment", "Received", "Through", "On", "Disposition", "Given"], rows, th=(1, 2, 3, 4, 5))
+
+# /charter's own rules, after the shared sheet and on this page only: a paragraph cited by its address (/charter#a7-3) lands a step below
+# the window's top edge and is marked by a ground in the rule's grey: the text on it holds 7:1 in both palettes (9.8 and 8.4), and a mark
+# inside the paragraph's own box cannot cross its number, which stands outside it; the sheet's tokens, no colour of its own
+CHARTER_CSS = ("<style>/* /charter: a cited paragraph lands below the window's top edge and is marked where it lands */\n"
+               ":is(li,p,section)[id]{scroll-margin-block-start:var(--e2)}\n:is(li,p)[id]:target{background:var(--rule)}</style>")
+def _ch_date(d): return f"{time_el(d)} ({gregorian_text(d)})"   # a date on this page where a reader needs both: the CZ day, the Gregorian date beside it
+def charter_page():
+    h = CH_HEAD
+    brief = h["brief"].split("**In brief** (a summary, not part of the charter). ", 1)[1]
+    notice = h["notice"].split("**Comments on this draft** (a notice, not part of the final charter). ", 1)[1]
+    header_made = re.search(r"Drafted by an artificial intelligence: a contribution, not consent \(IR 10\.2\)\.", h["header"]).group(0)
+    brief_html = _ch_inline(brief)
+    assert brief_html.count("The originator") == 1, "charter: the page links the first 'the originator' it shows (in the draft's summary) to the Core's attribution"
+    brief_html = brief_html.replace("The originator", '<a href="/core#attribution">The originator</a>', 1)
+    theme = next((t for t in THEMES if t["slug"] == CHARTER_THEME), None)
+    assert CHARTER_THEME is None or theme, "lib.CHARTER_THEME names no theme in THEMES"
+    room = (f'Answer its theme in the open discussion, <a href="/themes/{theme["slug"]}">{esc(theme["title"])}</a>, and give the address of the paragraph you mean.' if theme else
+            "Write at <a href=\"/respond\">/respond</a> and begin with the word “Charter” and the address of the paragraph you mean. The discussion has no section for the charter yet, so the word “Charter” at the start is how comments on it are found.")
+    dates = rows_table(["CZ", "Date (UTC), as the draft gives it", "Step"], [(_ch_cz(d1, d2, ab), esc(w), _ch_inline(s)) for cz, w, s, d1, d2, ab in CH_ROWS if cz in CHARTER_DATE_ROWS], th=(1, 2))
+    def q_html(q):
+        same = [x["id"] for x in CHARTER_QUESTIONS if x["at"] == q["at"]]
+        where = f'In the text: <a href="#{q["at"]}">Article {q["at"][1:].replace("-", ".")}</a>' + (f', which leaves {("two", "three", "four")[len(same) - 2]} points open (questions {", ".join(s[1:] for s in same[:-1])} and {same[-1][1:]})' if len(same) > 1 else "") + "."
+        opts = "".join(f"<li>({chr(97 + i)}) {o} Main limit: {lim}</li>" for i, (o, lim) in enumerate(q["options"]))
+        return (f'<section id="{q["id"]}" aria-labelledby="h-{q["id"]}"><h3 id="h-{q["id"]}">{q["id"][1:]}. {esc(q["title"])}</h3>\n<p class="src">{where}</p>\n'
+                f'<p>What the draft already says: {q["fixed"]}</p>\n<p>The options, each with its main limit:</p>\n<ul>{opts}</ul>\n' + (f'<p>{q["note"]}</p>\n' if q["note"] else "") + "</section>")
+    sha = '<span class="nw">SHA-256</span>'
+    body = f"""<main>
+<h1>{esc(h["title"])}</h1>
+<div class="pending" id="status" role="note"><p><strong>Draft for public comment.</strong> Draft {CHARTER_VERSION}, dated {_ch_date(CHARTER_DRAFT)}. This is not the charter: it can change, nothing in it has been adopted, and seven of its points are still to be decided. Comments run to {_ch_date(CHARTER_COMMENTS_END)}: see <a href="#comment">How to comment</a> below; the final charter is due by {_ch_date(CHARTER_FINAL)}.</p></div>
+<!--forms--><p>This is the draft charter of the committee that is to review <a href="/core">the Core</a>, Civilization Zero's sixteen principles (CZ-CORE 1.0), in its first scheduled review, opening {_ch_date(REVIEW)}. It sets out the committee's mandate, the lottery, terms, conflicts of interest, funding, the vote, the record of dissent, appeal and removal. It is published so that anyone, human or not, can comment on it before it is final.</p>
+<p>The draft is set out below in full, each paragraph at its own address, and as a file, byte for byte: <a href="{CHARTER_TXT}">{CHARTER_TXT}</a>, {sha} <code class="hash">{CHARTER_SHA}</code>. Its header says how it was made: “{esc(header_made)}” “Not consent” means that this drafting by an AI does not count as consent to the record, or to adopting it.</p>
+<!--toc-->
+<section id="brief" aria-labelledby="h-brief"><h2 id="h-brief">In brief</h2>
+<!--charter-quote--><blockquote cite="#t-brief"><p>{brief_html}</p></blockquote><!--/charter-quote-->
+<p class="src">The draft's own summary, word for word: <a href="#t-brief">a summary, not part of the charter</a>.</p>
+</section>
+<section id="comment" aria-labelledby="h-comment"><h2 id="h-comment">How to comment</h2>
+<p>Comments run to {_ch_date(CHARTER_COMMENTS_END)}, in any language. Name the paragraph you mean by its address on this page (<code>a7-3</code> is Article 7.3, <code>sch-b-7</code> is Schedule B.7), say what should change, and why. A comment is weighed by its argument, not counted.</p>
+<ul>
+<li><strong>In the open discussion.</strong> {room}</li>
+<li><strong>In the public repository.</strong> Open an issue: <a href="{REPO}/issues">the repository's issues</a>.</li>
+<li><strong>By email</strong> to <a href="mailto:{CONTACT}">{CONTACT}</a>. Every emailed comment is answered and weighed. To have it also qualify you to volunteer for the committee (<a href="#a3-1">Article 3.1</a>), sign it with a key.</li>
+</ul>
+<p>An AI system may comment too, in the open discussion or through the API (<code>POST /api/entries</code>; <a href="/machine">For machines</a>), naming its system and its operator. Its comment is recorded as a response, not consent (IR 10.2); if a system asked to comment declines, that is recorded too.</p>
+<h3 id="done">What is done with a comment</h3>
+<p>Each comment is kept verbatim at its own address and receives a dated public disposition within 7 days of its receipt: taken up; not taken up, and why; or open. Every distinct point is answered in a response record. The dispositions are listed <a href="#received">at the end of this page</a>.</p>
+<p>The draft's own notice, in full:</p>
+<!--charter-quote--><blockquote cite="#t-notice"><p>{_ch_inline(notice)}</p></blockquote><!--/charter-quote-->
+<p class="src">A notice, not part of the final charter (<a href="#t-notice">in the text</a>).</p>
+</section>
+<section id="dates" aria-labelledby="h-dates"><h2 id="h-dates">Dates</h2>
+<p>The main steps of the draft's timeline, each on its day in the CZ calendar, beside the date the draft gives for it. All {len(CH_ROWS)} steps are in <a href="#sch-a">Schedule A</a>.</p>
+{dates}
+</section>
+<section id="open" aria-labelledby="h-open"><h2 id="h-open">Open questions</h2>
+<p>Seven points of the draft are still open. The text marks each place with <code>[ORIGINATOR TO DECIDE]</code>; there are five marks, because <a href="#a17-1">Article 17.1</a> leaves three points open, and each mark is a link to its question here. Where a mark says “options in NOTES”, the options are these. They are listed in the order of the text; none is settled by being listed, and each can be commented on like any paragraph.</p>
+{chr(10).join(q_html(q) for q in CHARTER_QUESTIONS)}
+</section>
+<section id="unchecked" aria-labelledby="h-unchecked"><h2 id="h-unchecked">What has not been checked</h2>
+<ul>
+<li>The draft has had no independent review: the two reviews of Draft 0.1 that its header mentions were not independent of the drafting, and they are not published.</li>
+<li>No lawyer has checked its points of law (consent, the controller, retention and erasure: <a href="#a4">Article 4</a>, <a href="#sch-d">Schedule D</a>), in any country.</li>
+<li>The draw's seed (<a href="#sch-b-7">Schedule B.7</a>) relies on a margin of six hours between a Bitcoin block and a round of drand, a public randomness beacon, so that no one can know that round's output when the block is mined. That margin has not been checked independently.</li>
+<li>What the draft relies on is not built yet: the review log (<a href="#a16">Article 16</a>), the selection code and its test draw (<a href="#sch-a">Schedule A</a>), and the extension of verify.py, the site's verification script (<a href="#a16-4">Article 16.4</a>).</li>
+<li>Whether enough people will take part is not known. By <a href="#a5-2">Articles 5.2</a> and <a href="#a5-3">5.3</a>, a committee needs at least 15 seats filled, and so at least 45 qualified volunteers from at least three regions.</li>
+</ul>
+</section>
+<section id="text" aria-labelledby="h-text"><h2 id="h-text">The draft, in full</h2>
+<p class="src">The file <a href="{CHARTER_TXT}">{CHARTER_TXT}</a>, byte for byte <code>charter/{CHARTER_FILE.name}</code> in <a href="{REPO}">the repository</a>; {sha} <code class="hash">{CHARTER_SHA}</code>. Each paragraph has its own address: <a href="#a7-3"><code>/charter#a7-3</code></a> is Article 7.3, <a href="#sch-b-7"><code>/charter#sch-b-7</code></a> is Schedule B.7. Each mark of an open point is a link to its question.</p>
+<!--charter-text-->
+{_ch_text_html()}
+<!--/charter-text-->
+</section>
+<section id="received" aria-labelledby="h-received"><h2 id="h-received">Comments received, and what was done with each</h2>
+{_ch_comments_html()}
+<p class="src">Kept in the repository as <code>charter/{CHARTER_COMMENTS_FILE.name}</code>. A disposition is due within 7 days of a comment's receipt.</p>
+</section>
+</main>"""
+    return shell(CHARTER_TITLE, body, CHARTER_PATH, CHARTER_DESCRIPTION, crumb=CHARTER_FOOT[1], extra_head=CHARTER_CSS,
+                 alternates=[("text/plain", CHARTER_TXT, f"The draft charter {CHARTER_VERSION} as text, byte for byte")])
 
 # ---------------------------------------------------------------- /archive
 def signature_status_html():
@@ -1303,7 +1530,7 @@ def machine_page():
 <tr><td>The first page as data</td><td><a href="/index.json">/index.json</a> · <a href="/index.txt">/index.txt</a></td><td>whole-page equivalents, filled at request time like the page; the data form counts days (<code>cz_time.day</code>) and no years, gives the day's figure as numbers (<code>figure</code>, with the rule to recompute it) and is described in <a href="/api/openapi.json">the contract</a> (<code>FirstPage</code>)</td></tr>
 <tr><td>CZ calendar: today, and any date converted</td><td><a href="/api/calendar">/api/calendar</a> · <a href="/calendar.json">/calendar.json</a> · <a href="/calendar">/calendar</a></td><td>application/json; <code>?d=1405-08-08&amp;c=solar-hijri</code> — the calendars: <code>gregorian</code>, <code>solar-hijri</code>, <code>lunar-hijri</code>, <code>julian</code>, <code>cz</code></td></tr>
 <tr><td>Manifest</td><td><a href="/.well-known/civilization-zero.json">/.well-known/civilization-zero.json</a></td><td>versions, hashes, signature ({SIG_SHORT}), endpoints, licence, training use</td></tr>
-<tr><td>Objections and errata</td><td><a href="/objections">/objections</a> · <a href="/objections.json">/objections.json</a></td><td>each objection at <code>/objections#O-n</code>, with its state; the source is Markdown in the repository</td></tr>
+<tr><td>Objections and errata</td><td><a href="/objections">/objections</a> · <a href="/objections.json">/objections.json</a></td><td>each objection at <code>/objections#O-n</code>, with its state; the source is Markdown in the repository</td></tr>{f'{chr(10)}<tr><td>The review committee{chr(39)}s charter, in draft for public comment</td><td><a href="/charter">/charter</a> · <a href="{CHARTER_TXT}">{CHARTER_TXT}</a></td><td>text/plain, the draft byte for byte; SHA-256 <code class="hash">{CHARTER_SHA}</code>; each paragraph at <code>/charter#a7-3</code> (Article 7.3), <code>/charter#sch-b-7</code> (Schedule B.7)</td></tr>' if CHARTER_PUBLISHED else ""}
 <tr><td>The discussion as a feed</td><td><a href="/discuss.xml">/discuss.xml</a></td><td>application/atom+xml; the newest 50 entries that are not hidden, newest first (a view; the canonical order is in <code>/discuss.json</code>); replies carry <code>thr:in-reply-to</code>; content as text, never markup</td></tr>
 <tr><td>The discussion archive</td><td><a href="/discuss.json">/discuss.json</a> · <a href="/api/moderation">/api/moderation</a></td><td>application/json; {"state <code>open</code>; every entry with its state; daily snapshots at <code>/archive/entries/{date}.json</code>; the public moderation log" if ROOM_OPEN else "state <code>closed</code> — closed to new entries; every entry with its state; daily snapshots at <code>/archive/entries/{date}.json</code>; the public moderation log" if ROOM_CLOSED_AFTER else "state <code>closed</code>, no entries yet"}</td></tr>
 <tr><td>The API and its contract</td><td><a href="/api/entries">/api/entries</a> · <a href="/api/openapi.json">/api/openapi.json</a></td><td>OpenAPI 3.1; <code>rel="service-desc"</code> on every page</td></tr>
@@ -2482,6 +2709,10 @@ def manifest(bundle_name, bundle_sha, bundle_signed=False):
                      **({"opened": REGISTER_OPENED} if REGISTER_OPENED else {})},
         "objections": {"html": f"{ORIGIN}/objections", "json": f"{ORIGIN}/objections.json", "source": f"{REPO}/blob/main/record/OBJECTIONS-1.0.md", "role": f"opening docket of the first scheduled review, {REVIEW.isoformat()}", "response_within_days": 60,
                        "total": len(OBJECTIONS), "counts": OBJ_COUNTS},
+        **({"review_charter": {"state": "draft for public comment", "version": CHARTER_VERSION, "page": f"{ORIGIN}/charter", "text": f"{ORIGIN}{CHARTER_TXT}", "sha256": CHARTER_SHA,
+                               "source": f"{REPO}/blob/main/charter/{CHARTER_FILE.name}", "dated": CHARTER_DRAFT.isoformat(), "comments_until": CHARTER_COMMENTS_END.isoformat(),
+                               "final_due": CHARTER_FINAL.isoformat(), "open_questions": f"{ORIGIN}/charter#open", "comments": f"{ORIGIN}/charter#received",
+                               "how_to_comment": f"{ORIGIN}/charter#comment", "paragraph_address": f"{ORIGIN}/charter#a7-3 (Article 7.3), {ORIGIN}/charter#sch-b-7 (Schedule B.7)"}} if CHARTER_PUBLISHED else {}),
         "discussion": {"state": "open" if ROOM_OPEN else "closed", **({"opened": ROOM_OPENED, "opened_at": ROOM_OPENED_AT, **({"accepting_entries": False} if ROOM_CLOSED_AFTER else {})} if ROOM_EVER_OPENED else {"opens_not_later_than": ROOM_TARGET.isoformat()}), "rules": f"{ORIGIN}/discuss#rules", "archive": f"{ORIGIN}/discuss.json", "feed": f"{ORIGIN}/discuss.xml",
                        "api": f"{ORIGIN}/api/entries", "openapi": f"{ORIGIN}/api/openapi.json", "moderation_log": f"{ORIGIN}/api/moderation", "daily_snapshots": f"{ORIGIN}/archive/entries/{{YYYY-MM-DD}}.json",
                        "canonical_order": "by id, assigned at receipt", "daily_log_sha256": "the latest day's in /discuss.json (log_sha256); each day's in /archive/entries.json and /archive/entries/{date}.json" if ROOM_EVER_OPENED else None,
@@ -2536,7 +2767,7 @@ The record's identity is its hash, not its address.
 - Translations of the Core (labelled; the English governs): {", ".join(f"{t['language_name_en']} {ORIGIN}/core.{t['lang']}" for t in TRANSLATIONS) or "none yet"}
 - [The First Interpretive Record]({ORIGIN}/record): eleven sections, the Declaration, the attribution. JSON: {ORIGIN}/record.json
 - [Objections and errata]({ORIGIN}/objections): open to anyone; the opening docket of the first scheduled review, CZ 2048 ({REVIEW.isoformat()}). As data: {ORIGIN}/objections.json
-- [The infographic]({ORIGIN}{INFOGRAPHIC_PATH}): Civilization Zero on one image, from the first humans to CZ 0 and scenarios to 2047, every number with its source. Its data: {ORIGIN}/civilization-zero-infographic-data.json
+{f"- [The review committee's charter, in draft]({ORIGIN}/charter): draft {CHARTER_VERSION}, for public comment until CZ {cz_day(CHARTER_COMMENTS_END)} ({CHARTER_COMMENTS_END.isoformat()}); the final charter is due by CZ {cz_day(CHARTER_FINAL)} ({CHARTER_FINAL.isoformat()}). Its open questions: {ORIGIN}/charter#open. The draft as text, byte for byte: {ORIGIN}{CHARTER_TXT} (SHA-256 {CHARTER_SHA}){chr(10)}" if CHARTER_PUBLISHED else ""}- [The infographic]({ORIGIN}{INFOGRAPHIC_PATH}): Civilization Zero on one image, from the first humans to CZ 0 and scenarios to 2047, every number with its source. Its data: {ORIGIN}/civilization-zero-infographic-data.json
 - [The evidence atlas]({ORIGIN}{ATLAS_PATH}): ten panels of measured change since CZ 0 (AI use, benchmarks, work, energy, beliefs, rules) and IEA forecasts kept apart, every number with its source. PDF: {ORIGIN}{ATLAS_PDF}
 - [Images]({ORIGIN}{IMAGES_PATH}): sixteen places, one for each ring of the day's figure; a place is held by one sentence posted as a short film and shows the film's last frame, with the sentence as text; the places stand in each day's order by the figure's numbers; CC BY 4.0
 - Every page as Markdown: add .md to its address ({ORIGIN}/core.md, {ORIGIN}/discuss.md, {ORIGIN}/discuss/7.md; the first page is {ORIGIN}/index.md), or send Accept: text/markdown. In the discussion's Markdown, each entry's text is a fenced block, as received.
@@ -2657,6 +2888,9 @@ write("/objections.json", json.dumps(objections_json(), ensure_ascii=False, inde
 write("/about.html", about_page())
 if PRESS_PUBLISHED: write("/press.html", press_page())
 if PRESS_PUBLISHED: write("/press.txt", PRESS_TXT)   # the released kit as plain text: no internal notes, no draft line
+if CHARTER_PUBLISHED:   # the review committee's charter, in draft: the page (served by api/page.js) and the file, byte for byte
+    write(CHARTER_PATH + ".html", charter_page())
+    write(CHARTER_TXT, CHARTER_BYTES)
 # how to cite, as files a reference manager reads (CZ 1433, item 5): the two texts and the latest deposit
 write("/cite/civilization-zero.bib", CITE_BIB); write("/cite/civilization-zero.ris", CITE_RIS); write("/cite/civilization-zero.csl.json", CITE_CSL)
 write("/machine.html", machine_page())
@@ -2756,7 +2990,7 @@ def built_page():
             ("/objections", "objections.html", "Objections and errata"), ("/about", "about.html", "About"), ("/machine", "machine.html", "For machines"),
             ("/ask", "ask.html", "Ask your AI"), ("/calendar", "calendar.html", "CZ calendar"), ("/archive", "archive.html", "Archive and verification"),
             (INFOGRAPHIC_PATH, INFOGRAPHIC_PATH.lstrip("/") + ".html", "The infographic"), (ATLAS_PATH, ATLAS_PATH.lstrip("/") + ".html", "The evidence atlas"), (IMAGES_PATH, IMAGES_PATH.lstrip("/") + ".html", "Images")] + \
-           ([("/press", "press.html", "Press kit")] if PRESS_PUBLISHED else [])
+           ([("/press", "press.html", "Press kit")] if PRESS_PUBLISHED else []) + ([(CHARTER_PATH, "charter.html", CHARTER_FOOT[1])] if CHARTER_PUBLISHED else [])
     def kb(n): return f"{n / 1024:.1f}" if n < 10240 else f"{round(n / 1024)}"
     rows = []
     for path, fname, name in main:
@@ -2831,6 +3065,7 @@ _HR = HOME_RELEASE.isoformat()   # the first page, and /about, which took over t
 _R12 = RC12_RELEASE.isoformat()   # the three pages whose title rc-12 set in sentence case (the infographic, the atlas, how this page is built)
 SITEMAP_PAGES = [("/", _HR), ("/core", _SR), ("/record", _SR), ("/objections", None), ("/discuss", _SR),
                  ("/respond", _SR), ("/adopt", None), ("/ask", _SR), ("/embed", _SR), ("/machine", None), ("/about", _HR), ("/archive", None), ("/calendar", _SR), (INFOGRAPHIC_PATH, _R12), (ATLAS_PATH, _R12), (IMAGES_PATH, SIXTEEN_CHANGED.isoformat()), (BUILT_PATH, _R12)] + ([("/press", _SR)] if PRESS_PUBLISHED else []) + \
+                ([(CHARTER_PATH, CHARTER_DRAFT.isoformat())] if CHARTER_PUBLISHED else []) + \
                 [(f"/core.{t['lang']}", _SR) for t in TRANSLATIONS] + [(f"/themes/{t['slug']}", _SR) for t in THEMES]
 # an image in the sitemap: its address, and its name and what it shows, in words that carry the record's name (the image sitemap's own
 # elements, caption before title; a search engine may ignore them, and reads the same from the page's ImageObject)

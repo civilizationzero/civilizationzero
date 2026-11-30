@@ -80,7 +80,7 @@ export function agentOfRequest(h) {
 }
 // the site's own pages, by name: the pages the build makes, the languages the Core is translated into, the themes of the room.
 // site/check.py fails the build when one of these three lines differs from what the build made, and prints the line to write.
-const STATIC = "core|record|objections|ask|machine|about|archive|calendar|press|how-it-is-built|embed|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images";
+const STATIC = "core|record|objections|ask|machine|about|archive|calendar|press|charter|how-it-is-built|embed|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images";
 const LANGS = "ar|bn|de|es|fa|fr|hi|id|it|ja|ko|ms|nl|pt|ru|sw|tr|ur|vi|zh-Hans";
 const THEMES = "is-the-future-frightening|can-an-ai-say-no|beyond-dystopia-and-utopia|ten-years-a-hundred-years|something-at-stake|who-decides|propose-a-question";
 const dots = (s) => s.replace(/\./g, "\\.");

@@ -32,8 +32,8 @@ Civilization Zero sells nothing and carries no advertising. Its site is written,
 
 ## Reference notes
 
-- The texts appeared online as a pre-release on 28 October 2026. The discussion opened that day; the Adoption Register followed on 29 October. Public launch is planned for 30 November 2026.
-- CZ-CORE 1.0 contains sixteen numbered principles. CZ-IR 1.0 is its first interpretive record. The first Core review is scheduled for 9 July 2028, CZ 2048. Any proposed successor version goes through the committee and participant-vote process described on the About page; the committee's charter is due in draft on 30 November 2026.
+- The texts appeared online as a pre-release on 28 October 2026. The discussion opened that day; the Adoption Register followed on 29 October. Public launch: 30 November 2026.
+- CZ-CORE 1.0 contains sixteen numbered principles. CZ-IR 1.0 is its first interpretive record. The first Core review is scheduled for 9 July 2028, CZ 2048. Any proposed successor version goes through the committee and participant-vote process described on the About page; the committee's charter is published in draft for public comment until 31 January 2027: https://civilizationzero.ai/charter; the final charter is due by 31 March 2027.
 - Twenty machine translations accompany the English Core. They are labelled unreviewed; the English text governs. Text is licensed CC BY 4.0 and code MIT. Contributors license only material they have the right to license.
 
 ## Checking the record

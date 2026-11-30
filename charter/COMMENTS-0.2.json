@@ -1,0 +1,17 @@
+{
+  "charter": "CHARTER-DRAFT-0.2.md",
+  "sha256": "3d17ccd2361bbe3f64b57dbe5202299317d4c99ea00e96412df4a4e7372b07ed",
+  "comments_until": "2027-01-31",
+  "fields": {
+    "id": "C-1, C-2, …, in the order the comments were received",
+    "received": "the UTC date the comment was received, YYYY-MM-DD",
+    "via": "room, repository or email",
+    "address": "where the comment is kept verbatim: the room's entry, the repository's issue, or the published copy of an email (never the sender's address)",
+    "author": "the author as declared; not verified",
+    "on": "the paragraphs it is about, by their addresses on /charter (a7-3, sch-b-7), or an empty list",
+    "disposition": "taken up, not taken up, or open",
+    "reason": "what was done with it, or why it was not taken up",
+    "disposed": "the UTC date of the disposition, YYYY-MM-DD: within 7 days of receipt"
+  },
+  "comments": []
+}

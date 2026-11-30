@@ -30,7 +30,7 @@
       "permanent": true
     },
     {
-      "source": "/:page(core|record|objections|ask|machine|about|archive|calendar|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images|press|how-it-is-built|embed).html",
+      "source": "/:page(core|record|objections|ask|machine|about|archive|calendar|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images|press|charter|how-it-is-built|embed).html",
       "destination": "/:page",
       "permanent": true
     },
@@ -61,7 +61,7 @@
       "destination": "/api/home?f=md"
     },
     {
-      "source": "/:page(core|record|objections|ask|machine|about|archive|calendar|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images|press|how-it-is-built|embed).md",
+      "source": "/:page(core|record|objections|ask|machine|about|archive|calendar|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images|press|charter|how-it-is-built|embed).md",
       "destination": "/api/page?p=:page&f=md"
     },
     {
@@ -226,7 +226,7 @@
       "destination": "/api/home?f=md"
     },
     {
-      "source": "/:page(core|record|objections|ask|machine|about|archive|calendar|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images|press|how-it-is-built|embed)",
+      "source": "/:page(core|record|objections|ask|machine|about|archive|calendar|civilization-zero-infographic|civilization-zero-evidence-atlas|civilization-zero-images|press|charter|how-it-is-built|embed)",
       "has": [
         {
           "type": "header",
@@ -392,6 +392,10 @@
     {
       "source": "/press",
       "destination": "/api/page?p=press"
+    },
+    {
+      "source": "/charter",
+      "destination": "/api/page?p=charter"
     },
     {
       "source": "/how-it-is-built",
@@ -600,6 +604,23 @@
     },
     {
       "source": "/(core|record|llms|robots|sitemap|press).txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/charter-draft-0.2.txt",
       "headers": [
         {
           "key": "Content-Type",
@@ -1166,6 +1187,15 @@
     },
     {
       "source": "/press",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/charter",
       "headers": [
         {
           "key": "Vary",
