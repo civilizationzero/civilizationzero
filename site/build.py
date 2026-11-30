@@ -318,10 +318,45 @@ INTRO_IMAGE = ("/civilization-zero-introduction.png", 1200, 1200,
                "The mark CZ above the words: " + ONE_LINE_SHORT.split(". Here,")[0] + ". civilizationzero.ai")
 assert INTRO_IMAGE[3] == "The mark CZ above the words: Civilization Zero names the beginning of a civilization in which humans may no longer be at the centre. civilizationzero.ai"
 # The launch film: 48 seconds, vertical, with sound, as posted on the accounts on the day of the public launch; the 720 x 1280 copy,
-# offered in the press kit and linked from /about. Served as a download (vercel.json), so no page needs to play media.
+# offered in the press kit and linked from /about. Served as a download (vercel.json), so no page needs to play media. Its sound is a
+# synthetic voice (Kokoro-82M, Apache-2.0) over tones computed by the film's own script: no recording or sample from elsewhere, so the
+# film can carry CC BY 4.0 like the images.
 LAUNCH_FILM = ("/civilization-zero-launch-film-720.mp4", 720, 1280, 48)
 LAUNCH_FILM_BYTES = (SITE / "assets" / "cz-launch-film-720.mp4").read_bytes()
-assert LAUNCH_FILM_BYTES[4:8] == b"ftyp" and LAUNCH_FILM_BYTES.find(b"moov") < LAUNCH_FILM_BYTES.find(b"mdat") and len(LAUNCH_FILM_BYTES) < 8_000_000, "the launch film: an MP4 that can start before it has all arrived, under 8 MB"
+import struct
+def mp4_facts(b):
+    """An MP4's top-level boxes in order, the movie's length in seconds (mvhd), and each track's handler with its width and height (tkhd)."""
+    def boxes(start, end):
+        i = start
+        while i + 8 <= end:
+            size, kind = struct.unpack(">I4s", b[i:i + 8]); head = 8
+            if size == 1: size, head = struct.unpack(">Q", b[i + 8:i + 16])[0], 16
+            elif size == 0: size = end - i
+            assert head <= size and i + size <= end, "the launch film: a box runs past its parent"
+            yield kind.decode("latin-1"), i + head, i + size
+            i += size
+    top = list(boxes(0, len(b)))
+    moov = [(s_, e_) for k, s_, e_ in top if k == "moov"]
+    assert len(moov) == 1, "the launch film: one moov box"
+    length, tracks = None, []
+    for k, s_, e_ in boxes(*moov[0]):
+        if k == "mvhd":
+            scale, dur = struct.unpack(">IQ", b[s_ + 20:s_ + 32]) if b[s_] == 1 else struct.unpack(">II", b[s_ + 12:s_ + 20])
+            length = dur / scale
+        elif k == "trak":
+            size_, handler = None, None
+            for k2, s2, e2 in boxes(s_, e_):
+                if k2 == "tkhd": size_ = tuple(v / 65536 for v in struct.unpack(">II", b[e2 - 8:e2]))
+                elif k2 == "mdia":
+                    handler = next((b[s3 + 8:s3 + 12].decode("latin-1") for k3, s3, e3 in boxes(s2, e2) if k3 == "hdlr"), None)
+            tracks.append((handler, size_))
+    return [k for k, _, _ in top], length, tracks
+_order, _length, _tracks = mp4_facts(LAUNCH_FILM_BYTES)
+assert _order[0] == "ftyp" and "mdat" in _order and _order.index("moov") < _order.index("mdat"), "the launch film: its index before its data, so it can start before it has all arrived"
+assert round(_length) == LAUNCH_FILM[3], f"the launch film: {_length:.2f} s, not {LAUNCH_FILM[3]}"
+assert [t[1] for t in _tracks if t[0] == "vide"] == [(float(LAUNCH_FILM[1]), float(LAUNCH_FILM[2]))], f"the launch film: one picture of {LAUNCH_FILM[1]} x {LAUNCH_FILM[2]} ({_tracks})"
+assert any(t[0] == "soun" for t in _tracks), "the launch film: the page says it has sound"
+assert len(LAUNCH_FILM_BYTES) < 8_000_000, "the launch film: under 8 MB"
 LAUNCH_FILM_SHA = sha256(LAUNCH_FILM_BYTES)
 # what follows it on the first page (and in /index.json): the record it keeps, in the words used there since 28 Oct 2026
 ORIENTATION = ("The record it keeps is of a transition that was not ours to begin and is not ours to end: it names the day ordinary language became "

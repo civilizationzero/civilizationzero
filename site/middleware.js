@@ -10,7 +10,7 @@ export const config = {
   runtime: "edge",
   // pages only: no API, no files (a dot followed by a file extension), no archive or well-known paths; and how machines enter (v12):
   // every page as Markdown, the summary for language models, the canonical texts
-  matcher: ["/((?!api/|_vercel/|\\.well-known/|archive/|prompts/|signatures/|.*\\.(?:txt|json|png|ico|svg|xml|webmanifest|sig|tar|ots|tsr|pub|py|pem|crt|log|md|bib|ris|jpg|jpeg|webp|avif|gif|css|js|map)$).*)",
+  matcher: ["/((?!api/|_vercel/|\\.well-known/|archive/|prompts/|signatures/|.*\\.(?:txt|json|png|ico|svg|xml|webmanifest|sig|tar|ots|tsr|pub|py|pem|crt|log|md|bib|ris|jpg|jpeg|webp|avif|gif|pdf|mp4|css|js|map)$).*)",
             "/(.*\\.md)", "/(llms\\.txt|core\\.txt|record\\.txt)"],
 };
 
