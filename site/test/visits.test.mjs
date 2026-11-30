@@ -100,7 +100,7 @@ r = M.default({ method: "GET", headers: null, url: "::" }, ctx);
 ok(r.headers.get("x-middleware-next") === "1", "a malformed request still goes on");
 // the matcher keeps files and APIs out
 const re = new RegExp("^" + M.config.matcher[0].replace("/((?!", "/(?:(?!").replace(/\)\.\*\)$/, ").*)") + "$");
-for (const [p, want] of [["/", true], ["/core", true], ["/core.fa", true], ["/discuss/3", true], ["/stats", true], ["/core.txt", false], ["/og.png", false], ["/api/entries", false], ["/.well-known/security.txt", false], ["/archive/cz-bundle-1.0.1.tar", false], ["/sitemap.xml", false], ["/stats.json", false], ["/favicon.ico", false]])
+for (const [p, want] of [["/", true], ["/core", true], ["/core.fa", true], ["/discuss/3", true], ["/stats", true], ["/core.txt", false], ["/og.png", false], ["/civilization-zero-launch-film-720.mp4", false], ["/civilization-zero-evidence-atlas.pdf", false], ["/api/entries", false], ["/.well-known/security.txt", false], ["/archive/cz-bundle-1.0.1.tar", false], ["/sitemap.xml", false], ["/stats.json", false], ["/favicon.ico", false]])
   ok(re.test(p) === want, `matcher ${p} → ${re.test(p)}`);
 // how machines come in (v12, CZ 1433): their own matcher patterns, their own count, by kind of client only
 const reMd = new RegExp("^" + M.config.matcher[1].replace("/(.*", "/(?:.*") + "$"), reTxt = new RegExp("^" + M.config.matcher[2].replace("/(", "/(?:") + "$");
