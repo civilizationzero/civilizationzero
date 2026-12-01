@@ -1,18 +1,18 @@
 {
  "what": "The daily check of the live site by site/verify/live-check.mjs: what the site sends and how it answers, against what its pages say. The record's own checks are verify.py's.",
- "checked_at": "2026-11-30T14:23:45Z",
+ "checked_at": "2026-12-01T21:56:05Z",
  "site": "https://civilizationzero.ai",
- "commit": "f26a7064d24752ac138c6ba29b69c2977b80f80d",
+ "commit": "845d8083e6da2d64fd2e45137e67e884c22727d3",
  "passed": 51,
  "total": 51,
  "failed": [],
- "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/46438387431",
+ "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/46754234650",
  "script": "site/verify/live-check.mjs",
  "checks": [
   {
    "name": "/: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "60671 bytes"
+   "detail": "60644 bytes"
   },
   {
    "name": "/core: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -27,7 +27,7 @@
   {
    "name": "/about: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "53058 bytes"
+   "detail": "53133 bytes"
   },
   {
    "name": "/machine: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -52,7 +52,7 @@
   {
    "name": "/calendar: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "49651 bytes"
+   "detail": "49658 bytes"
   },
   {
    "name": "/objections: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -62,7 +62,7 @@
   {
    "name": "/press: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "44112 bytes"
+   "detail": "44400 bytes"
   },
   {
    "name": "/charter: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -77,12 +77,12 @@
   {
    "name": "/discuss: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "68854 bytes"
+   "detail": "68482 bytes"
   },
   {
    "name": "/stats: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "59062 bytes"
+   "detail": "59217 bytes"
   },
   {
    "name": "/respond: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -102,7 +102,7 @@
   {
    "name": "the date at the top of the pages is today's, in the time zone of this network",
    "ok": true,
-   "detail": "America/New_York: today is CZ 1461; /index.json 1461, / 1461, /core 1461, /about 1461, /press 1461, /discuss 1461"
+   "detail": "America/Phoenix: today is CZ 1462; /index.json 1462, / 1462, /core 1462, /about 1462, /press 1462, /discuss 1462"
   },
   {
    "name": "/core.txt: the canonical bytes, with a Repr-Digest that matches them",
@@ -237,7 +237,7 @@
   {
    "name": "GET of a translation only reads (never asks the engine)",
    "ok": true,
-   "detail": "qhf"
+   "detail": "qfm"
   },
   {
    "name": "a translation asked for from another site's page is refused",
@@ -262,7 +262,7 @@
   {
    "name": "/how-it-is-built names the commit it was deployed from",
    "ok": true,
-   "detail": "f26a7064d24752ac138c6ba29b69c2977b80f80d"
+   "detail": "845d8083e6da2d64fd2e45137e67e884c22727d3"
   }
  ]
 }
