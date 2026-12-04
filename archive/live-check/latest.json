@@ -1,18 +1,18 @@
 {
  "what": "The daily check of the live site by site/verify/live-check.mjs: what the site sends and how it answers, against what its pages say. The record's own checks are verify.py's.",
- "checked_at": "2026-12-03T03:05:08Z",
+ "checked_at": "2026-12-04T04:47:09Z",
  "site": "https://civilizationzero.ai",
  "commit": "845d8083e6da2d64fd2e45137e67e884c22727d3",
  "passed": 51,
  "total": 51,
  "failed": [],
- "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/47024809487",
+ "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/47269048221",
  "script": "site/verify/live-check.mjs",
  "checks": [
   {
    "name": "/: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "60652 bytes"
+   "detail": "60651 bytes"
   },
   {
    "name": "/core: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -52,7 +52,7 @@
   {
    "name": "/calendar: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "49661 bytes"
+   "detail": "49657 bytes"
   },
   {
    "name": "/objections: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -77,12 +77,12 @@
   {
    "name": "/discuss: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "68517 bytes"
+   "detail": "68592 bytes"
   },
   {
    "name": "/stats: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "59210 bytes"
+   "detail": "59208 bytes"
   },
   {
    "name": "/respond: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -102,7 +102,7 @@
   {
    "name": "the date at the top of the pages is today's, in the time zone of this network",
    "ok": true,
-   "detail": "America/Los_Angeles: today is CZ 1463; /index.json 1463, / 1463, /core 1463, /about 1463, /press 1463, /discuss 1463"
+   "detail": "America/New_York: today is CZ 1464; /index.json 1464, / 1464, /core 1464, /about 1464, /press 1464, /discuss 1464"
   },
   {
    "name": "/core.txt: the canonical bytes, with a Repr-Digest that matches them",
@@ -237,7 +237,7 @@
   {
    "name": "GET of a translation only reads (never asks the engine)",
    "ok": true,
-   "detail": "qef"
+   "detail": "qaw"
   },
   {
    "name": "a translation asked for from another site's page is refused",
