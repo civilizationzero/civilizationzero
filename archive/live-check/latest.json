@@ -1,12 +1,12 @@
 {
  "what": "The daily check of the live site by site/verify/live-check.mjs: what the site sends and how it answers, against what its pages say. The record's own checks are verify.py's.",
- "checked_at": "2026-12-22T10:44:43Z",
+ "checked_at": "2026-12-23T10:51:13Z",
  "site": "https://civilizationzero.ai",
  "commit": "845d8083e6da2d64fd2e45137e67e884c22727d3",
  "passed": 51,
  "total": 51,
  "failed": [],
- "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/51037322751",
+ "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/51313839033",
  "script": "site/verify/live-check.mjs",
  "checks": [
   {
@@ -52,7 +52,7 @@
   {
    "name": "/calendar: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "49638 bytes"
+   "detail": "49641 bytes"
   },
   {
    "name": "/objections: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -77,12 +77,12 @@
   {
    "name": "/discuss: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "74042 bytes"
+   "detail": "74007 bytes"
   },
   {
    "name": "/stats: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "58354 bytes"
+   "detail": "58351 bytes"
   },
   {
    "name": "/respond: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -102,7 +102,7 @@
   {
    "name": "the date at the top of the pages is today's, in the time zone of this network",
    "ok": true,
-   "detail": "America/Los_Angeles: today is CZ 1483; /index.json 1483, / 1483, /core 1483, /about 1483, /press 1483, /discuss 1483"
+   "detail": "America/New_York: today is CZ 1484; /index.json 1484, / 1484, /core 1484, /about 1484, /press 1484, /discuss 1484"
   },
   {
    "name": "/core.txt: the canonical bytes, with a Repr-Digest that matches them",
@@ -237,7 +237,7 @@
   {
    "name": "GET of a translation only reads (never asks the engine)",
    "ok": true,
-   "detail": "qbc"
+   "detail": "qsi"
   },
   {
    "name": "a translation asked for from another site's page is refused",
