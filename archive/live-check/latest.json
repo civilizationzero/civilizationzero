@@ -1,12 +1,12 @@
 {
  "what": "The daily check of the live site by site/verify/live-check.mjs: what the site sends and how it answers, against what its pages say. The record's own checks are verify.py's.",
- "checked_at": "2026-12-28T12:23:23Z",
+ "checked_at": "2026-12-29T11:36:39Z",
  "site": "https://civilizationzero.ai",
  "commit": "845d8083e6da2d64fd2e45137e67e884c22727d3",
  "passed": 51,
  "total": 51,
  "failed": [],
- "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/52294135362",
+ "run": "https://github.com/civilizationzero/civilizationzero/actions/runs/52512181006",
  "script": "site/verify/live-check.mjs",
  "checks": [
   {
@@ -52,7 +52,7 @@
   {
    "name": "/calendar: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "49632 bytes"
+   "detail": "49638 bytes"
   },
   {
    "name": "/objections: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -77,12 +77,12 @@
   {
    "name": "/discuss: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "72272 bytes"
+   "detail": "71584 bytes"
   },
   {
    "name": "/stats: HTML with its policy, no cookie, its weight, its Markdown linked",
    "ok": true,
-   "detail": "58544 bytes"
+   "detail": "58549 bytes"
   },
   {
    "name": "/respond: HTML with its policy, no cookie, its weight, its Markdown linked",
@@ -102,7 +102,7 @@
   {
    "name": "the date at the top of the pages is today's, in the time zone of this network",
    "ok": true,
-   "detail": "America/Chicago: today is CZ 1489; /index.json 1489, / 1489, /core 1489, /about 1489, /press 1489, /discuss 1489"
+   "detail": "America/Chicago: today is CZ 1490; /index.json 1490, / 1490, /core 1490, /about 1490, /press 1490, /discuss 1490"
   },
   {
    "name": "/core.txt: the canonical bytes, with a Repr-Digest that matches them",
@@ -237,7 +237,7 @@
   {
    "name": "GET of a translation only reads (never asks the engine)",
    "ok": true,
-   "detail": "qff"
+   "detail": "qrm"
   },
   {
    "name": "a translation asked for from another site's page is refused",
